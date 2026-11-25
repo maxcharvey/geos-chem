@@ -5167,9 +5167,7 @@ DBRCPOA:
   Is_Aerosol: true
   Is_Advected: true
   Is_DryDep: true
-  # Explicit no-wet-removal experiment: exclude from all wet species maps.
-  # Wet-scavenging coefficients below are retained as inactive historical metadata.
-  Is_WetDep: false
+  Is_WetDep: true
   # Keep in the hygroscopic-growth species list so AOD/AerSurf diagnostics
   # expose a DBRCPOA tag, but aerosol_mod treats DBRCPOA as a dry carrier:
   # WAERSL(N=11)=0 and dry DAERSL(3) uses dbrc.dat for online AOD/RRTMG.
@@ -5179,10 +5177,12 @@ DBRCPOA:
   DD_DvzAerSnow: 0.03
   DD_F0: 0.0
   DD_Hstar: 0.0
-  WD_AerScavEff: 0.8
+  # Provisional: one-quarter of OCPO's convective scavenged fraction.
+  # Keep OCPO's rate and rainout settings, with fine-aerosol washout active.
+  WD_AerScavEff: 0.25
   WD_KcScaleFac: [0.5, 0.5, 0.5]
   WD_RainoutEff: [0.0, 0.0, 0.0]
-  WD_RainoutEff_Luo: [0.4, 0.0, 0.8]
+  WD_RainoutEff_Luo: [0.0, 0.0, 0.0]
   Background_VV: 1.0e-18
 FSOAP:
   Formula: CO

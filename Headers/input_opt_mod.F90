@@ -103,6 +103,7 @@ MODULE Input_Opt_Mod
      LOGICAL                     :: LMETALCATSO2
      LOGICAL                     :: LCARB
      LOGICAL                     :: LBRC
+     REAL(fp)                    :: FSOAP_Lifetime_Days
      INTEGER                     :: BrC_Bleach_Scheme
      CHARACTER(LEN=10)           :: BrC_Aerosol_Optics
      LOGICAL                     :: LSOA
@@ -616,6 +617,7 @@ CONTAINS
     Input_Opt%LMETALCATSO2           = .FALSE.
     Input_Opt%LCARB                  = .FALSE.
     Input_Opt%LBRC                   = .FALSE.
+    Input_Opt%FSOAP_Lifetime_Days    = 1.0_fp
     Input_Opt%BrC_Bleach_Scheme      = 4
     Input_Opt%BrC_Aerosol_Optics     = 'ORGANIC'
     Input_Opt%LSOA                   = .FALSE.

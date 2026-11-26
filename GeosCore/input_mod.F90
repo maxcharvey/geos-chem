@@ -1576,6 +1576,7 @@ CONTAINS
 !
 ! !USES:
 !
+    USE, INTRINSIC :: IEEE_ARITHMETIC, ONLY : IEEE_IS_FINITE
     USE Charpak_Mod,   ONLY : To_UpperCase
     USE ErrCode_Mod
     USE Input_Opt_Mod, ONLY : OptInput
@@ -1660,6 +1661,28 @@ CONTAINS
        RETURN
     ENDIF
     Input_Opt%LBRC = v_bool
+
+    ! E-folding lifetime for gas-to-particle conversion of FSOAP.
+    key    = "aerosols%carbon%fsoap_lifetime_days"
+    v_real = 1.0_yp
+    CALL QFYAML_Add_Get( Config, TRIM( key ), v_real, "", RC )
+    IF ( RC /= GC_SUCCESS ) THEN
+       errMsg = 'Error parsing ' // TRIM( key ) // '!'
+       CALL GC_Error( errMsg, RC, thisLoc )
+       RETURN
+    ENDIF
+    IF ( .NOT. IEEE_IS_FINITE( v_real ) ) THEN
+       errMsg = TRIM( key ) // ' must be finite and positive!'
+       CALL GC_Error( errMsg, RC, thisLoc )
+       RETURN
+    ENDIF
+    IF ( REAL( v_real, f8 ) < REAL( TINY( 1.0_fp ), f8 ) .OR. &
+         REAL( v_real, f8 ) > REAL( HUGE( 1.0_fp ) / 86400.0_fp, f8 ) ) THEN
+       errMsg = TRIM( key ) // ' must be positive and within the supported numeric range!'
+       CALL GC_Error( errMsg, RC, thisLoc )
+       RETURN
+    ENDIF
+    Input_Opt%FSOAP_Lifetime_Days = REAL( v_real, fp )
 
     !------------------------------------------------------------------------
     ! Brown carbon bleaching scheme?
@@ -2005,6 +2028,7 @@ CONTAINS
        WRITE( 6, 100 ) 'Metal catalyzed SO2 ox.?    : ', Input_Opt%LMETALCATSO2
        WRITE( 6, 100 ) 'Online CARBON AEROSOLS?     : ', Input_Opt%LCARB
        WRITE( 6, 100 ) 'Brown Carbon Aerosol?       : ', Input_Opt%LBRC
+       WRITE( 6, '(A,ES15.7)' ) 'FSOAP lifetime [days]       : ', Input_Opt%FSOAP_Lifetime_Days
        WRITE( 6, 115 ) 'BrC bleaching scheme        : ', Input_Opt%BrC_Bleach_Scheme
        WRITE( 6, 100 ) 'BC Absorption Enhancement?  : ', Input_Opt%LBCAE
        WRITE( 6, 105 ) 'Hydrophilic BC AE factor    : ', Input_Opt%BCAE_1

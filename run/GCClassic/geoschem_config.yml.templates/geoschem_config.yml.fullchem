@@ -433,6 +433,7 @@ aerosols:
   carbon:
     activate: true
     brown_carbon: false
+    fsoap_lifetime_days: 1.0  # E-folding lifetime for FSOAP to FSOAS conversion
     bleach_scheme: 4
     # organic is the portable placeholder; dedicated requires brc.dat,
     # pbrc.dat, and dbrc.dat supplied by the user.

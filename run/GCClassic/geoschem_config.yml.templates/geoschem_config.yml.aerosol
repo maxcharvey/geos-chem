@@ -135,6 +135,7 @@ aerosols:
   carbon:
     activate: true
     brown_carbon: false
+    fsoap_lifetime_days: 1.0  # E-folding lifetime for FSOAP to FSOAS conversion
     # organic is the portable placeholder; dedicated requires BrC tables.
     brc_optics: organic
     enhance_black_carbon_absorption:

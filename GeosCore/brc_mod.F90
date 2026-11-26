@@ -1071,12 +1071,6 @@ CONTAINS
 
    ! Pointers
    REAL(fp), POINTER   :: TC(:,:,:)
-!
-! !DEFINED PARAMETERS:
-!
-   ! E-folding lifetime for FSOAP gas-to-particle conversion [days]
-   !   Consistent with Pai et al. (2020) fire SOA precursor aging
-   REAL(fp), PARAMETER :: FSOAP_LIFE = 1.0e+0_fp
 
    !=================================================================
    ! CHEM_FSOAP begins here!
@@ -1086,14 +1080,14 @@ CONTAINS
    RC         = GC_SUCCESS
 
    ! Initialize
-   KFSOAP     = 1.e+0_fp / ( 86400e+0_fp * FSOAP_LIFE )
+   KFSOAP     = 1.e+0_fp / ( 86400e+0_fp * Input_Opt%FSOAP_Lifetime_Days )
    DTCHEM     = GET_TS_CHEM()
    FSOAP_CONV = 0e+0_fp
    TC         => State_Chm%Species(spcId)%Conc
 
    !=================================================================
    ! Gas-to-particle conversion from FSOAP to FSOAS:
-   !   First-order loss with e-folding time FSOAP_LIFE days
+   !   First-order loss with the configured e-folding lifetime
    !=================================================================
    !$OMP PARALLEL DO                                                &
    !$OMP DEFAULT( SHARED                                           )&

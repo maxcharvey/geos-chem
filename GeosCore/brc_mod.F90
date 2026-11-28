@@ -366,6 +366,7 @@ CONTAINS
    REAL(fp) :: ETA_294         ! Viscosity at 294 K [Pa s]
    REAL(fp) :: LN_RATIO        ! ln(eta_294 / eta_inf)
    REAL(fp) :: T0              ! Vogel temperature [K]
+   REAL(fp) :: VFT_EXP         ! Exponent in the viscosity correction
 
    !=================================================================
    ! Step 1: Viscosity at T_REF = 294 K as a function of RH
@@ -416,7 +417,14 @@ CONTAINS
       ! Below or at Vogel temperature: glass state
       ETA = ETA_MAX
    ELSE
-      ETA = ETA_INF * EXP( T0 * DF / ( T - T0 ) )
+      VFT_EXP = T0 * DF / ( T - T0 )
+      ! Above the glass-transition cap, the exponential is unnecessary
+      ! and can overflow in cold, dry air before the cap is applied.
+      IF ( VFT_EXP >= LOG( ETA_MAX / ETA_INF ) ) THEN
+         ETA = ETA_MAX
+      ELSE
+         ETA = ETA_INF * EXP( VFT_EXP )
+      ENDIF
    ENDIF
 
    ! Cap at glass transition

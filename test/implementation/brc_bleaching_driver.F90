@@ -10,6 +10,8 @@ program brc_bleaching_test
    integer :: species
    real(f4) :: expected_rate
 
+   if (VISC_BBOA_FUNC(207.0_fp, 0.0_fp) /= ETA_MAX) error stop 'Cold dry viscosity cap'
+
    do species=1,size(chm%Species)
       allocate(chm%Species(species)%Conc(nx,ny,nz))
    enddo

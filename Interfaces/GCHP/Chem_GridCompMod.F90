@@ -1127,6 +1127,10 @@ CONTAINS
     CALL ESMF_ConfigGetAttribute( myState%myCF, HcoConfigFile, &
                                   Label="HEMCO_CONFIG:", &
                                   Default="HEMCO_Config.rc", __RC__ )
+#if !defined( MODEL_GEOS )
+    ! Register ExtData fields with the same BrC switch used at runtime.
+    CALL Read_HEMCO_Startup_Config( HcoConfigFile, __RC__ )
+#endif
     CALL HCO_SetServices( MAPL_am_I_Root(), GC, HcoConfig,  &
                           TRIM(HcoConfigFile), __RC__ )
 
@@ -1174,6 +1178,48 @@ CONTAINS
     _RETURN(ESMF_SUCCESS)
 
   END SUBROUTINE SetServices
+
+#if !defined( MODEL_GEOS )
+  SUBROUTINE Read_HEMCO_Startup_Config( HcoConfigFile, RC )
+    USE QfYaml_Mod, ONLY : QFYAML_t, QFYAML_Init, QFYAML_Add_Get, QFYAML_CleanUp
+    USE HCO_Config_Mod, ONLY : Config_ReadFile
+    USE HCO_ExtList_Mod, ONLY : AddExtOpt, CoreNr
+    USE HCO_Error_Mod, ONLY : HCO_SUCCESS
+
+    CHARACTER(LEN=*), INTENT(IN) :: HcoConfigFile
+    INTEGER, INTENT(OUT) :: RC
+
+    TYPE(QFYAML_t) :: Config, ConfigAnchored
+    LOGICAL :: BrC
+    CHARACTER(LEN=32) :: SimName
+    CHARACTER(LEN=31) :: Option
+
+    CALL QFYAML_Init( './geoschem_config.yml', Config, ConfigAnchored, RC )
+    IF ( RC /= GC_SUCCESS ) RETURN
+    SimName = ''
+    BrC = .FALSE.
+    CALL QFYAML_Add_Get( Config, 'simulation%name', SimName, '', RC )
+    IF ( RC == GC_SUCCESS ) THEN
+       CALL QFYAML_Add_Get( Config, 'aerosols%carbon%brown_carbon', BrC, '', RC )
+    ENDIF
+    CALL QFYAML_CleanUp( Config )
+    CALL QFYAML_CleanUp( ConfigAnchored )
+    IF ( RC /= GC_SUCCESS ) RETURN
+
+    BrC = BrC .AND. ( TRIM(SimName) == 'fullchem' .OR. TRIM(SimName) == 'aerosol' )
+    Option = 'GEOSCHEM_BROWN_CARBON : false'
+    IF ( BrC ) Option = 'GEOSCHEM_BROWN_CARBON : true'
+
+    CALL Config_ReadFile( MAPL_am_I_Root(), HcoConfig, TRIM(HcoConfigFile), 1, RC )
+    IF ( RC /= HCO_SUCCESS ) RETURN
+    CALL AddExtOpt( HcoConfig, TRIM(Option), CoreNr, RC )
+    IF ( RC /= HCO_SUCCESS ) RETURN
+
+    ! HCO_SetServices reuses the populated configuration and registers fields.
+    CALL Config_ReadFile( MAPL_am_I_Root(), HcoConfig, TRIM(HcoConfigFile), 2, RC )
+
+  END SUBROUTINE Read_HEMCO_Startup_Config
+#endif
 !EOC
 !------------------------------------------------------------------------------
 !                  GEOS-Chem Global Chemical Model                            !

@@ -81,7 +81,6 @@ require "DO NA = 1, State_Chm%nHygGrth" "${aerosol}"
 # use the attributed stocks, leaving legacy WTC unclassified.
 require "State_Chm%AerMass%BRCPI(I,J,L) * ORG_GROWTH" "${aerosol}"
 require "State_Chm%AerMass%NPBRC(I,J,L) * ORG_GROWTH" "${aerosol}"
-require "State_Chm%AerMass%WTCPI(I,J,L) * ORG_GROWTH" "${aerosol}"
 require "State_Chm%AerMass%FSOAS(I,J,L) * ORG_GROWTH" "${aerosol}"
 require "State_Chm%AerMass%PBRC(I,J,L)  * ORG_GROWTH" "${aerosol}"
 require "+ State_Chm%AerMass%BRCPO(I,J,L)" "${aerosol}"

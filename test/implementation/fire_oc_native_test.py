@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Extract production fire OC aging, aerosol aggregation and GFED routing."""
 from pathlib import Path
+import os
 import re
 import sys
 ROOT = Path(__file__).resolve().parents[2]
@@ -8,7 +9,8 @@ carbon = (ROOT / 'GeosCore/carbon_mod.F90').read_text()
 aging = re.search(r'^ SUBROUTINE CHEM_FOC\(.*?^ END SUBROUTINE CHEM_FOC', carbon, re.M | re.S).group()
 aerosol = (ROOT / 'GeosCore/aerosol_mod.F90').read_text()
 aggregate = aerosol.split('          ! Source-tagged residual fire OC shares the existing OC carriers.\n')[1].split('       ENDIF ! LCARB')[0]
-gfed = (ROOT.parent / 'HEMCO/src/Extensions/hcox_gfed_mod.F90').read_text()
+hemco = Path(os.environ.get('GEOSCHEM_HEMCO_ROOT', ROOT.parent / 'HEMCO'))
+gfed = (hemco / 'src/Extensions/hcox_gfed_mod.F90').read_text()
 gates = gfed.split('       ! Skip branch-specific BrC emissions when disabled.')[1].split('       ! SpcArr are the total biomass')[0]
 gates = gates[gates.index('       IF ( .NOT. Inst%UseBrC )'):]
 speciation = gfed.split('       SELECT CASE ( Inst%SpcNames(N) )')[2].split('       END SELECT')[0]

@@ -130,7 +130,7 @@ PROGRAM WTC_SPLIT_TEST
        State%Species(2)%Conc=7.0_fp
     END SELECT
     CALL MASS_AND_PDER(State,Opt)
-    CALL CLOSE(State%AerMass%WTCPI,14.7_fp,'Aggregate white OM')
+    CALL CLOSE(State%AerMass%PWTCPI+State%AerMass%SWTCPI,14.7_fp,'White OM from both components')
     CALL CLOSE(State%AerMass%R_OMSNA,OA/10.0_fp,'PDER OM to SNA')
     IF(ANY(ABS(State%AerMass%SNAOM-(10.0_fp+OA)*1e9_fp)>1e-12_fp*(10.0_fp+OA)*1e9_fp)) &
        ERROR STOP 'PDER total SNA plus OM'

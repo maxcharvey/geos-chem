@@ -40,7 +40,7 @@ MODULE fullchem_RateLawFuncs
   INTEGER,  PRIVATE, PARAMETER :: SSC            = 12 ! Coarse-mode sea salt
   INTEGER,  PRIVATE, PARAMETER :: BRC            = 13 ! BRCSOA
   INTEGER,  PRIVATE, PARAMETER :: NPBR           = 14 ! NPBRCPOA
-  INTEGER,  PRIVATE, PARAMETER :: WTC            = 15 ! White/transparent carbon
+  INTEGER,  PRIVATE, PARAMETER :: WHITE_OC       = 15 ! Shared PWTC and SWTC surface area, volume and water
   INTEGER,  PRIVATE, PARAMETER :: FSOA           = 16 ! FSOAS
   INTEGER,  PRIVATE, PARAMETER :: PBRC           = 17 ! PBRCPOA
   INTEGER,  PRIVATE, PARAMETER :: DBRC           = 18 ! DBRCPOA
@@ -120,7 +120,7 @@ CONTAINS
     k = k + Ars_L1k( H%xArea(ORC),  H%xRadi(ORC),  gamma, srMw )
     k = k + Ars_L1k( H%xArea(BRC),  H%xRadi(BRC),  gamma, srMw )
     k = k + Ars_L1k( H%xArea(NPBR), H%xRadi(NPBR), gamma, srMw )
-    k = k + Ars_L1k( H%xArea(WTC),  H%xRadi(WTC),  gamma, srMw )
+    k = k + Ars_L1k( H%xArea(WHITE_OC),  H%xRadi(WHITE_OC),  gamma, srMw )
     k = k + Ars_L1k( H%xArea(FSOA), H%xRadi(FSOA), gamma, srMw )
     k = k + Ars_L1k( H%xArea(PBRC), H%xRadi(PBRC), gamma, srMw )
     k = k + Ars_L1k( H%xArea(DBRC), H%xRadi(DBRC), gamma, srMw )
@@ -136,7 +136,7 @@ CONTAINS
     REAL(dp)                   :: vol            ! organic volume [cm3/cm3]
     !
     vol = H%xVol(ORC)  + H%xVol(BRC)  + H%xVol(NPBR)                  &
-        + H%xVol(WTC)  + H%xVol(FSOA) + H%xVol(PBRC)                  &
+        + H%xVol(WHITE_OC)  + H%xVol(FSOA) + H%xVol(PBRC)                  &
         + H%xVol(DBRC)
   END FUNCTION OrgAndBrCVol
 
@@ -147,7 +147,7 @@ CONTAINS
     TYPE(HetState), INTENT(IN) :: H              ! Hetchem State
     REAL(dp)                   :: vol            ! BrC volume [cm3/cm3]
     !
-    vol = H%xVol(BRC)  + H%xVol(NPBR) + H%xVol(WTC)                    &
+    vol = H%xVol(BRC)  + H%xVol(NPBR) + H%xVol(WHITE_OC)                    &
         + H%xVol(FSOA) + H%xVol(PBRC) + H%xVol(DBRC)
   END FUNCTION BrCOrgVol
 
@@ -161,7 +161,7 @@ CONTAINS
     REAL(dp)                   :: H2O            ! organic water [cm3/cm3]
     !
     H2O = H%xH2O(ORC)  + H%xH2O(BRC)  + H%xH2O(NPBR)                 &
-        + H%xH2O(WTC)  + H%xH2O(FSOA) + H%xH2O(PBRC)
+        + H%xH2O(WHITE_OC)  + H%xH2O(FSOA) + H%xH2O(PBRC)
   END FUNCTION OrgAndBrCH2O
 
   FUNCTION BrCOrgH2O( H ) RESULT( H2O )
@@ -171,7 +171,7 @@ CONTAINS
     TYPE(HetState), INTENT(IN) :: H              ! Hetchem State
     REAL(dp)                   :: H2O            ! BrC water [cm3/cm3]
     !
-    H2O = H%xH2O(BRC)  + H%xH2O(NPBR) + H%xH2O(WTC)                    &
+    H2O = H%xH2O(BRC)  + H%xH2O(NPBR) + H%xH2O(WHITE_OC)                    &
         + H%xH2O(FSOA) + H%xH2O(PBRC)
   END FUNCTION BrCOrgH2O
 

@@ -1057,12 +1057,19 @@ CEDS_BCPI_SLV  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none BC_slv  ./HcoDir/CEDS/
 CEDS_BCPI_WST  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none BC_wst  ./HcoDir/CEDS/v2024-06/%y4/CEDS_BC_0.1x0.1_%y4.nc
 #
 CEDS_OCPI_AGR  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_agr  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
+CEDS_FFOCPI_AGR  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_agr  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
 CEDS_OCPI_ENE  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_ene  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
+CEDS_FFOCPI_ENE  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_ene  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
 CEDS_OCPI_IND  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_ind  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
+CEDS_FFOCPI_IND  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_ind  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
 CEDS_OCPI_TRA  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_tra  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
+CEDS_FFOCPI_TRA  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_tra  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
 CEDS_OCPI_RCO  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_rco  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
+CEDS_FFOCPI_RCO  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_rco  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
 CEDS_OCPI_SLV  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_slv  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
+CEDS_FFOCPI_SLV  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_slv  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
 CEDS_OCPI_WST  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_wst  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
+CEDS_FFOCPI_WST  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_wst  ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
 #
 CEDS_MOH_AGR  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none EOH_agr  ./HcoDir/CEDS/v2024-06/%y4/CEDS_EOH_0.1x0.1_%y4.nc
 CEDS_MOH_ENE  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none EOH_ene  ./HcoDir/CEDS/v2024-06/%y4/CEDS_EOH_0.1x0.1_%y4.nc
@@ -1421,6 +1428,7 @@ CEDS_SO2_SHP   kg/m2/s N Y F%y4-%m2-01T00:00:00 none none SO2_shp           ./Hc
 CEDS_NH3_SHP   kg/m2/s N Y F%y4-%m2-01T00:00:00 none none NH3_shp           ./HcoDir/CEDS/v2024-06/%y4/CEDS_NH3_0.1x0.1_%y4.nc
 CEDS_BCPI_SHP  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none BC_shp            ./HcoDir/CEDS/v2024-06/%y4/CEDS_BC_0.1x0.1_%y4.nc
 CEDS_OCPI_SHP  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_shp            ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
+CEDS_FFOCPI_SHP  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none OC_shp            ./HcoDir/CEDS/v2024-06/%y4/CEDS_OC_0.1x0.1_%y4.nc
 CEDS_MOH_SHP   kg/m2/s N Y F%y4-%m2-01T00:00:00 none none EOH_shp           ./HcoDir/CEDS/v2024-06/%y4/CEDS_EOH_0.1x0.1_%y4.nc
 CEDS_C2H6_SHP  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none C2H6_shp          ./HcoDir/CEDS/v2024-06/%y4/CEDS_C2H6_0.1x0.1_%y4.nc
 CEDS_C3H8_SHP  kg/m2/s N Y F%y4-%m2-01T00:00:00 none none C3H8_shp          ./HcoDir/CEDS/v2024-06/%y4/CEDS_C3H8_0.1x0.1_%y4.nc
@@ -1824,6 +1832,12 @@ GFAS_NH3_2D   kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none nh3fire       ./HcoDir
 GFAS_NO_2D    kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none noxfire       ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
 GFAS_OCPI_2D  kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none ocfire        ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
 GFAS_OCPO_2D  kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none ocfire        ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
+GFAS_FSOAP_2D kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none cofire ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
+GFAS_DBRCPOA_2D kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none bcfire ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
+GFAS_PBRCPOA_2D kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none ocfire ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
+GFAS_NPBRCPOA_2D kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none ocfire ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
+GFAS_FOCPO_2D kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none ocfire ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
+GFAS_FOCPI_2D kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none ocfire ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
 GFAS_pFe_2D   kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none so2fire       ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
 GFAS_PRPE1_2D kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none hialkenesfire ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
 GFAS_PRPE2_2D kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none c3h6fire      ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
@@ -1832,9 +1846,48 @@ GFAS_TOLU_2D  kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none c7h8fire      ./HcoDir
 GFAS_XYLE_2D  kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none none c8h10fire     ./HcoDir/GFAS/v2026-06/%y4/%m2/GFAS-smoke-%y4%m2%d2.nc
 #
 #==============================================================================
-# --- FINN v2.5 biomass burning emissions (Extension 114)
-# FINN is off by default in HEMCO_Config.rc; fill in this section if turning on
+# --- FINN v2.5 biomass burning emissions ---
+# ExtData converts the native molecule flux to kg/m2/s using the target tracer MW.
 #==============================================================================
+FINNv25_CO kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 4.65116985223649e-22 fire_modisviirs_CO ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_CO_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_NO kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 4.98327766032192e-22 fire_modisviirs_NO ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_NO_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_NO2 kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 7.64014012500538e-22 fire_modisviirs_NO2 ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_NO2_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_BCPI kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.99430738755302e-22 fire_modisviirs_BC ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_BC_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_BCPO kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.99430738755302e-22 fire_modisviirs_BC ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_BC_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_OCPI kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.99430738755302e-22 fire_modisviirs_OC ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_OC_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_OCPO kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.99430738755302e-22 fire_modisviirs_OC ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_OC_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_FSOAP_BRC_HS kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 2.49080856064075e-21 fire_modisviirs_CO ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_CO_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_DBRCPOA_BRC_HS kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.99430738755302e-22 fire_modisviirs_BC ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_BC_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_FOCPI_BRC_HS kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.99430738755302e-22 fire_modisviirs_OC ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_OC_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_FOCPO_BRC_HS kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.99430738755302e-22 fire_modisviirs_OC ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_OC_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_NPBRCPOA_BRC_HS kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.99430738755302e-22 fire_modisviirs_OC ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_OC_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_PBRCPOA_BRC_HS kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.99430738755302e-22 fire_modisviirs_OC ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_OC_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_SO2 kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.06340920148956e-21 fire_modisviirs_SO2 ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_SO2_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_NH3 kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 2.82955852488789e-22 fire_modisviirs_MOZART-NH3 ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_MOZART-NH3_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_ACET kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 9.64607128584140e-22 fire_modisviirs_GEOSCHEM-ACET ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-ACET_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_ALK4 kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 9.65105290296268e-22 fire_modisviirs_GEOSCHEM-ALK4 ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-ALK4_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_PRPE kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 6.98920882115793e-22 fire_modisviirs_GEOSCHEM-PRPE ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-PRPE_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_C2H2 kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 4.32570420031276e-22 fire_modisviirs_GEOSCHEM-C2H2 ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-C2H2_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_C2H4 kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 4.65781200839820e-22 fire_modisviirs_GEOSCHEM-C2H4 ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-C2H4_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_C2H6 kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 4.99490143360491e-22 fire_modisviirs_GEOSCHEM-C2H6 ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-C2H6_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_C3H8 kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 7.32463770732422e-22 fire_modisviirs_GEOSCHEM-C3H8 ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-C3H8_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_CH2O kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 4.98659873840277e-22 fire_modisviirs_GEOSCHEM-CH2O ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-CH2O_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_ISOP kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.13132524824303e-21 fire_modisviirs_MOZART-ISOP ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_MOZART-ISOP_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_BENZ kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.29721309838170e-21 fire_modisviirs_GEOSCHEM-BENZ ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-BENZ_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_TOLU kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.53018672575363e-21 fire_modisviirs_GEOSCHEM-TOLU ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-TOLU_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_XYLE kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.76316035312556e-21 fire_modisviirs_GEOSCHEM-XYLE ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-XYLE_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_GLYC kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 9.97319747680555e-22 fire_modisviirs_GEOSCHEM-GLYC ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-GLYC_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_MGLY kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.19675048643586e-21 fire_modisviirs_GEOSCHEM-MGLY ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-MGLY_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_HAC kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.23012732114844e-21 fire_modisviirs_GEOSCHEM-HAC ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-HAC_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_MEK kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.19741470205203e-21 fire_modisviirs_GEOSCHEM-MEK ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_GEOSCHEM-MEK_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_HCOOH kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 7.64346120308624e-22 fire_modisviirs_MOZART-HCOOH ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_MOZART-HCOOH_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_HONO kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 7.80619402904810e-22 fire_modisviirs_MOZART-HONO ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_MOZART-HONO_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_ALD2 kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 7.31633501212209e-22 fire_modisviirs_MOZART-CH3CHO ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_MOZART-CH3CHO_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_EOH kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 7.65010335924794e-22 fire_modisviirs_MOZART-C2H5OH ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_MOZART-C2H5OH_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_MOH kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 5.32202762456906e-22 fire_modisviirs_MOZART-CH3OH ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_MOZART-CH3OH_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_ACTA kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 9.97319747680555e-22 fire_modisviirs_MOZART-CH3COOH ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_MOZART-CH3COOH_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_MVK kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.16387181343540e-21 fire_modisviirs_MOZART-MVK ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_MOZART-MVK_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
+FINNv25_MACR kg/m2/s N Y F%y4-%m2-%d2T00:00:00 none 1.16403786733944e-21 fire_modisviirs_MOZART-MACR ./HcoDir/FINNv25/v2025-06/%y4/emissions-finnv2.5modvrs_MOZART-MACR_bb_surface_daily_%y40101-%y41231_0.1x0.1.nc
 #
 ###############################################################################
 ###

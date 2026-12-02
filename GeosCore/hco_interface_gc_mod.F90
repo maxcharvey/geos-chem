@@ -4308,24 +4308,20 @@ CONTAINS
     !-----------------------------------------------------------------------
     ! Brown carbon
     !
-    ! The model-level setting controls BrC GFED partitioning as well as
-    ! chemistry and optics.  This injected option is intentionally internal:
-    ! users set aerosols%carbon%brown_carbon in geoschem_config.yml.
-    !-----------------------------------------------------------------------
+    ! Use the model-level BrC switch for HEMCO source partitioning.
+    IF ( Input_Opt%LBRC ) THEN
+       OptName = 'GEOSCHEM_BROWN_CARBON : true'
+    ELSE
+       OptName = 'GEOSCHEM_BROWN_CARBON : false'
+    ENDIF
+    CALL AddExtOpt( HcoConfig, TRIM(OptName), CoreNr, RC=HMRC )
+    IF ( HMRC /= HCO_SUCCESS ) GOTO 900
+
+    ! The GFED extension also reads its own copy of this option.
     ExtNr = GetExtNr( HcoConfig%ExtList, 'GFED' )
     IF ( ExtNr > 0 ) THEN
-       IF ( Input_Opt%LBRC ) THEN
-          OptName = 'GEOSCHEM_BROWN_CARBON : true'
-       ELSE
-          OptName = 'GEOSCHEM_BROWN_CARBON : false'
-       ENDIF
        CALL AddExtOpt( HcoConfig, TRIM(OptName), ExtNr, RC=HMRC )
-       IF ( HMRC /= HCO_SUCCESS ) THEN
-          RC     = HMRC
-          ErrMsg = 'Error encountered in "AddExtOpt( GEOSCHEM_BROWN_CARBON )"!'
-          CALL GC_Error( ErrMsg, RC, ThisLoc )
-          RETURN
-       ENDIF
+       IF ( HMRC /= HCO_SUCCESS ) GOTO 900
     ENDIF
 
     !-----------------------------------------------------------------------
@@ -4359,8 +4355,8 @@ CONTAINS
 
     ! New source tags replace residual fire OC. Refuse old species lists rather
     ! than silently discard the source after suppressing its generic OC route.
-    IF ( Input_Opt%LBRC .AND. ( L_GFED .OR. L_FINN_BRC_HS .OR. &
-                               L_GFAS_BRC_HS .OR. L_QFED_BRC_HS ) ) THEN
+    IF ( Input_Opt%LBRC .AND. ( L_GFED .OR. L_FINNV25 .OR. &
+                               L_GFAS .OR. L_QFED_BRC_HS ) ) THEN
        IF ( Ind_('FOCPI','A') <= 0 .OR. Ind_('FOCPO','A') <= 0 ) THEN
           ErrMsg = 'BrC fire routing requires transported FOCPI and FOCPO!'
           CALL GC_Error( ErrMsg, RC, ThisLoc )

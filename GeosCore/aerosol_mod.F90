@@ -102,7 +102,6 @@ MODULE AEROSOL_MOD
 
   ! BrC species IDs (M. Harvey, 19 Mar 2026)
   INTEGER :: id_BRC_SOA, id_BRC_DBRC, id_BRC_NPBRC
-  INTEGER :: id_BRC_WTC  ! Canonical bin-8 density metadata only
   INTEGER :: id_BRC_PWTC, id_BRC_SWTC
   INTEGER :: id_BRC_PBRC
   INTEGER :: id_FSOAS  ! darkened fire SOA precursor piggybacks SOAS optics
@@ -558,7 +557,7 @@ CONTAINS
           ! Each BrC species has its own AerMass field and WAERSL bin:
           !   BRCPI  -> WAERSL(6)  (BRCSOA, N=6)
           !   NPBRC  -> WAERSL(7)  (NPBRCPOA, N=7)
-          !   WTCPI  -> WAERSL(8)  (PWTC+SWTC derived total, N=8)
+          !   PWTCPI + SWTCPI -> WAERSL(8), shared white-carbon properties
           !   FSOAS  -> WAERSL(9)  (FSOAS, N=9)
           !   PBRC   -> WAERSL(10) (PBRCPOA, N=10)
           !   BRCPO  -> DAERSL(3), add-on to N=11 (DBRCPOA)
@@ -576,7 +575,6 @@ CONTAINS
           State_Chm%AerMass%BRCPI(I,J,L) = 0.0_fp
           State_Chm%AerMass%BRCPO(I,J,L) = 0.0_fp
           State_Chm%AerMass%NPBRC(I,J,L) = 0.0_fp
-          State_Chm%AerMass%WTCPI(I,J,L) = 0.0_fp
           State_Chm%AerMass%PWTCPI(I,J,L) = 0.0_fp
           State_Chm%AerMass%SWTCPI(I,J,L) = 0.0_fp
           State_Chm%AerMass%FSOAS(I,J,L) = 0.0_fp
@@ -611,9 +609,6 @@ CONTAINS
                 Spc(id_BRC_SWTC)%Conc(I,J,L) &
                 * State_Chm%AerMass%OCFOPOA(I,J) / AIRVOL(I,J,L)
           ENDIF
-          ! WTC is derived: count each physical component once.
-          State_Chm%AerMass%WTCPI(I,J,L) = &
-             State_Chm%AerMass%PWTCPI(I,J,L) + State_Chm%AerMass%SWTCPI(I,J,L)
 
           ! FSOAS -> FSOAS (bin N=9; already kg_OM, no OM:OC)
           IF ( id_FSOAS > 0 ) THEN
@@ -1020,7 +1015,8 @@ CONTAINS
           State_Chm%AerMass%PM25(I,J,L) = State_Chm%AerMass%PM25(I,J,L)      &
              + State_Chm%AerMass%BRCPI(I,J,L) * ORG_GROWTH                   &
              + State_Chm%AerMass%NPBRC(I,J,L) * ORG_GROWTH                   &
-             + State_Chm%AerMass%WTCPI(I,J,L) * ORG_GROWTH                   &
+             + State_Chm%AerMass%PWTCPI(I,J,L) * ORG_GROWTH                  &
+             + State_Chm%AerMass%SWTCPI(I,J,L) * ORG_GROWTH                   &
              + State_Chm%AerMass%FSOAS(I,J,L) * ORG_GROWTH                   &
              + State_Chm%AerMass%PBRC(I,J,L)  * ORG_GROWTH                   &
              + State_Chm%AerMass%BRCPO(I,J,L)
@@ -1069,7 +1065,8 @@ CONTAINS
                                             State_Chm%AerMass%OCPISOA(I,J,L) + &
                                             State_Chm%AerMass%BRCPI(I,J,L) + &
                                             State_Chm%AerMass%NPBRC(I,J,L) + &
-                                            State_Chm%AerMass%WTCPI(I,J,L) + &
+                                            State_Chm%AerMass%PWTCPI(I,J,L) + &
+                                            State_Chm%AerMass%SWTCPI(I,J,L) + &
                                             State_Chm%AerMass%FSOAS(I,J,L) + &
                                             State_Chm%AerMass%PBRC(I,J,L) ) * 1.0e+9_fp
 
@@ -1078,7 +1075,8 @@ CONTAINS
                                               State_Chm%AerMass%OCPISOA(I,J,L) + &
                                               State_Chm%AerMass%BRCPI(I,J,L) + &
                                               State_Chm%AerMass%NPBRC(I,J,L) + &
-                                              State_Chm%AerMass%WTCPI(I,J,L) + &
+                                              State_Chm%AerMass%PWTCPI(I,J,L) + &
+                                              State_Chm%AerMass%SWTCPI(I,J,L) + &
                                               State_Chm%AerMass%FSOAS(I,J,L) + &
                                               State_Chm%AerMass%PBRC(I,J,L) ) / &
                                               State_Chm%AerMass%SO4_NH4_NIT(I,J,L)
@@ -1570,8 +1568,9 @@ CONTAINS
              ! NPBRCPOA (N=7) [kg_OM/m3]
              State_Chm%AerMass%WAERSL(I,J,L,7) = State_Chm%AerMass%NPBRC(I,J,L)
 
-             ! WTC (N=8) [kg_OM/m3]
-             State_Chm%AerMass%WAERSL(I,J,L,8) = State_Chm%AerMass%WTCPI(I,J,L)
+             ! PWTC and SWTC share white-carbon optical properties (N=8).
+             State_Chm%AerMass%WAERSL(I,J,L,8) = &
+                  State_Chm%AerMass%PWTCPI(I,J,L) + State_Chm%AerMass%SWTCPI(I,J,L)
 
              ! FSOAS (N=9) [kg_OM/m3]
              State_Chm%AerMass%WAERSL(I,J,L,9) = State_Chm%AerMass%FSOAS(I,J,L)
@@ -1692,8 +1691,10 @@ CONTAINS
     ELSE
        MSDENS(7) = State_Chm%SpcData(id_OCPI)%Info%Density
     ENDIF
-    IF ( id_BRC_WTC > 0 ) THEN
-       MSDENS(8) = State_Chm%SpcData(id_BRC_WTC)%Info%Density
+    IF ( id_BRC_PWTC > 0 ) THEN
+       MSDENS(8) = State_Chm%SpcData(id_BRC_PWTC)%Info%Density
+    ELSE IF ( id_BRC_SWTC > 0 ) THEN
+       MSDENS(8) = State_Chm%SpcData(id_BRC_SWTC)%Info%Density
     ELSE
        MSDENS(8) = State_Chm%SpcData(id_OCPI)%Info%Density
     ENDIF
@@ -2993,7 +2994,6 @@ CONTAINS
        id_LVOCOA     = Ind_( 'LVOCOA'  )
 
        ! BrC species IDs (M. Harvey, 19 Mar 2026)
-       id_BRC_WTC    = Ind_( 'WTC'     ) ! Metadata only, never mass
        id_BRC_PWTC   = Ind_( 'PWTC'    )
        id_BRC_SWTC   = Ind_( 'SWTC'    )
        id_BRC_SOA    = Ind_( 'BRCSOA'  )

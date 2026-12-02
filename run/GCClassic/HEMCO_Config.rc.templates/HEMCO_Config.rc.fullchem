@@ -128,8 +128,6 @@ VerboseOnCores:              root       # Accepted values: root all
     --> GFED4_CLIMATOLOGY      :       false    # If true, turn off GFED ext below
     --> FINNv25                :       false    # 2012-2023
 # Enable only with geoschem_config.yml brown_carbon: true.
-    --> FINNV25_BRC_HARMONIZED_SENSITIVITY : false # Controlled proxy sensitivity; not inventory-native/validated/production
-    --> GFAS_BRC_HARMONIZED_SENSITIVITY : false # Requires brown_carbon: true; controlled proxy sensitivity
 # ----- OFFLINE EMISSIONS -----------------------------------------------------
 # To use online emissions instead set the offline emissions to 'false' and the
 # corresponding HEMCO extension to 'on':
@@ -3036,32 +3034,32 @@ VerboseOnCores:              root       # Accepted values: root all
 (((.not.FINNv25_Inject
 0 FINNv25_CO    $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_CO_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc              fire_modisviirs_CO              2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s CO     75     5 3
 # Fire precursor is reclassified to FSOAP only in the BrC mode.
-(((.not.FINNV25_BRC_HARMONIZED_SENSITIVITY
+(((.not.GEOSCHEM_BROWN_CARBON
 0 FINNv25_SOAP  -                                                                                                                     -                               -                     -  -  -                SOAP   75/281 5 3
-))).not.FINNV25_BRC_HARMONIZED_SENSITIVITY
-(((FINNV25_BRC_HARMONIZED_SENSITIVITY
+))).not.GEOSCHEM_BROWN_CARBON
+(((GEOSCHEM_BROWN_CARBON
 0 FINNv25_SOAP 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s SOAP - 5 3
-)))FINNV25_BRC_HARMONIZED_SENSITIVITY
+)))GEOSCHEM_BROWN_CARBON
 0 FINNv25_NO    $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_NO_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc              fire_modisviirs_NO              2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s NO     75     5 3
 0 FINNv25_NO2   $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_NO2_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc             fire_modisviirs_NO2             2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s NO2    75     5 3
 0 FINNv25_BCPI  $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_BC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc              fire_modisviirs_BC              2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s BCPI   75/70  5 3
 0 FINNv25_BCPO  $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_BC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc              fire_modisviirs_BC              2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s BCPO   75/71  5 3
-(((.not.FINNV25_BRC_HARMONIZED_SENSITIVITY
+(((.not.GEOSCHEM_BROWN_CARBON
 0 FINNv25_OCPI  $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_OC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc              fire_modisviirs_OC              2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s OCPI   75/72  5 3
 0 FINNv25_OCPO  $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_OC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc              fire_modisviirs_OC              2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s OCPO   75/73  5 3
-))).not.FINNV25_BRC_HARMONIZED_SENSITIVITY
+))).not.GEOSCHEM_BROWN_CARBON
 # Controlled harmonized proxy sensitivity. OC closure is exact:
 # 0.5 residual OC + 0.375 NPBRCPOA + 0.125 PBRCPOA = 1.0 input OC.
 # FINNv2.5 is molecule-based. Scale 287 cancels target/source MW conversion,
 # so scale 286 remains the requested 0.013 kg FSOAP per kg CO.
-(((FINNV25_BRC_HARMONIZED_SENSITIVITY
+(((GEOSCHEM_BROWN_CARBON
 0 FINNv25_FSOAP_BRC_HS   $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_CO_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_CO 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s FSOAP    75/286/287 5 3
 0 FINNv25_DBRCPOA_BRC_HS $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_BC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_BC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s DBRCPOA  75/285     5 3
 0 FINNv25_FOCPI_BRC_HS $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_OC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_OC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s FOCPI 75/282/72 5 3
 0 FINNv25_FOCPO_BRC_HS $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_OC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_OC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s FOCPO 75/282/73 5 3
 0 FINNv25_NPBRCPOA_BRC_HS $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_OC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_OC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s NPBRCPOA 75/283     5 3
 0 FINNv25_PBRCPOA_BRC_HS  $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_OC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_OC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s PBRCPOA  75/284     5 3
-)))FINNV25_BRC_HARMONIZED_SENSITIVITY
+)))GEOSCHEM_BROWN_CARBON
 0 FINNv25_SO2   $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_SO2_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc             fire_modisviirs_SO2             2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s SO2    75     5 3
 0 FINNv25_pFe   -                                                                                                                     -                               -                     -  -  -                pFe    75/66  5 3
 0 FINNv25_NH3   $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_MOZART-NH3_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc      fire_modisviirs_MOZART-NH3      2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s NH3    75     5 3
@@ -3095,17 +3093,17 @@ VerboseOnCores:              root       # Accepted values: root all
 (((FINNv25_Inject
 165 FINNV25_INJECT_CO $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_CO_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_CO 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s CO 75 5 3
 # Fire precursor is reclassified to FSOAP only in the BrC mode.
-(((.not.FINNV25_BRC_HARMONIZED_SENSITIVITY
+(((.not.GEOSCHEM_BROWN_CARBON
 165 FINNV25_INJECT_SOAP - - - - - - SOAP 75/281 5 3
-))).not.FINNV25_BRC_HARMONIZED_SENSITIVITY
-(((FINNV25_BRC_HARMONIZED_SENSITIVITY
+))).not.GEOSCHEM_BROWN_CARBON
+(((GEOSCHEM_BROWN_CARBON
 165 FINNV25_INJECT_SOAP 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s SOAP - 5 3
-)))FINNV25_BRC_HARMONIZED_SENSITIVITY
+)))GEOSCHEM_BROWN_CARBON
 165 FINNV25_INJECT_NO $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_NO_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_NO 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s NO 75 5 3
 165 FINNV25_INJECT_NO2 $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_NO2_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_NO2 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s NO2 75 5 3
 165 FINNV25_INJECT_BCPI $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_BC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_BC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s BCPI 75/70 5 3
 165 FINNV25_INJECT_BCPO $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_BC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_BC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s BCPO 75/71 5 3
-(((.not.FINNV25_BRC_HARMONIZED_SENSITIVITY
+(((.not.GEOSCHEM_BROWN_CARBON
 165 FINNV25_INJECT_OCPI $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_OC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_OC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s OCPI 75/72 5 3
 165 FINNV25_INJECT_FOCPI 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s FOCPI - 5 3
 165 FINNV25_INJECT_OCPO $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_OC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_OC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s OCPO 75/73 5 3
@@ -3114,12 +3112,12 @@ VerboseOnCores:              root       # Accepted values: root all
 165 FINNV25_INJECT_DBRCPOA 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s DBRCPOA - 5 3
 165 FINNV25_INJECT_NPBRCPOA 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s NPBRCPOA - 5 3
 165 FINNV25_INJECT_PBRCPOA 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s PBRCPOA - 5 3
-))).not.FINNV25_BRC_HARMONIZED_SENSITIVITY
+))).not.GEOSCHEM_BROWN_CARBON
 # Controlled harmonized proxy sensitivity. OC closure is exact:
 # 0.5 residual OC + 0.375 NPBRCPOA + 0.125 PBRCPOA = 1.0 input OC.
 # FINNv2.5 is molecule-based. Scale 287 cancels target/source MW conversion,
 # so scale 286 remains the requested 0.013 kg FSOAP per kg CO.
-(((FINNV25_BRC_HARMONIZED_SENSITIVITY
+(((GEOSCHEM_BROWN_CARBON
 165 FINNV25_INJECT_FSOAP $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_CO_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_CO 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s FSOAP 75/286/287 5 3
 165 FINNV25_INJECT_DBRCPOA $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_BC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_BC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s DBRCPOA 75/285 5 3
 165 FINNV25_INJECT_FOCPI $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_OC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_OC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s FOCPI 75/282/72 5 3
@@ -3128,7 +3126,7 @@ VerboseOnCores:              root       # Accepted values: root all
 165 FINNV25_INJECT_OCPO 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s OCPO - 5 3
 165 FINNV25_INJECT_NPBRCPOA $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_OC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_OC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s NPBRCPOA 75/283 5 3
 165 FINNV25_INJECT_PBRCPOA $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_OC_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_OC 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s PBRCPOA 75/284 5 3
-)))FINNV25_BRC_HARMONIZED_SENSITIVITY
+)))GEOSCHEM_BROWN_CARBON
 165 FINNV25_INJECT_SO2 $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_SO2_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_SO2 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s SO2 75 5 3
 165 FINNV25_INJECT_pFe - - - - - - pFe 75/66 5 3
 165 FINNV25_INJECT_NH3 $ROOT/FINNv25/v2025-06/$YYYY/emissions-finnv2.5modvrs_MOZART-NH3_bb_surface_daily_$YYYY0101-$YYYY1231_0.1x0.1.nc fire_modisviirs_MOZART-NH3 2012-2023/1-12/1-31/0 RF xy molecules/cm^2/s NH3 75 5 3
@@ -3560,12 +3558,12 @@ VerboseOnCores:              root       # Accepted values: root all
 112 GFAS_RCHO_2D  -                                                       -             -                     -   -   -       * 364/75   1 1
 112 GFAS_STYR_2D  -                                                       -             -                     -   -   -       * 365/75   1 1
 # Fire precursor is reclassified to FSOAP only in the BrC mode.
-(((.not.GFAS_BRC_HARMONIZED_SENSITIVITY
+(((.not.GEOSCHEM_BROWN_CARBON
 112 GFAS_SOAP_2D  -                                                       -             -                     -   -   -       * 75/281   1 1
-))).not.GFAS_BRC_HARMONIZED_SENSITIVITY
-(((GFAS_BRC_HARMONIZED_SENSITIVITY
+))).not.GEOSCHEM_BROWN_CARBON
+(((GEOSCHEM_BROWN_CARBON
 112 GFAS_SOAP_2D 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s * - 1 1
-)))GFAS_BRC_HARMONIZED_SENSITIVITY
+)))GEOSCHEM_BROWN_CARBON
 112 GFAS_ACET_2D  $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc c3h6ofire     2003-2100/1-12/1-31/0 RFY xy  kg/m2/s * 75       1 1
 112 GFAS_ALD2_2D  $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc c2h4ofire     2003-2100/1-12/1-31/0 RFY xy  kg/m2/s * 75       1 1
 112 GFAS_ALK4_2D  $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc hialkanesfire 2003-2100/1-12/1-31/0 RFY xy  kg/m2/s * 75       1 1
@@ -3583,7 +3581,7 @@ VerboseOnCores:              root       # Accepted values: root all
 112 GFAS_NH3_2D   $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc nh3fire       2003-2100/1-12/1-31/0 RFY xy  kg/m2/s * 75       1 1
 112 GFAS_NO_2D    $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc noxfire       2003-2100/1-12/1-31/0 RFY xy  kg/m2/s * 75       1 1
 # Ordinary GFAS remains unchanged when the controlled BrC proxy is off.
-(((.not.GFAS_BRC_HARMONIZED_SENSITIVITY
+(((.not.GEOSCHEM_BROWN_CARBON
 112 GFAS_OCPI_2D  $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc ocfire        2003-2100/1-12/1-31/0 RFY xy  kg/m2/s * 72/75    1 1
 112 GFAS_FOCPI_2D 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s * - 1 1
 112 GFAS_OCPO_2D  $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc ocfire        2003-2100/1-12/1-31/0 RFY xy  kg/m2/s * 73/75    1 1
@@ -3592,10 +3590,10 @@ VerboseOnCores:              root       # Accepted values: root all
 112 GFAS_DBRCPOA_2D 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s * - 1 1
 112 GFAS_NPBRCPOA_2D 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s * - 1 1
 112 GFAS_PBRCPOA_2D 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s * - 1 1
-))).not.GFAS_BRC_HARMONIZED_SENSITIVITY
+))).not.GEOSCHEM_BROWN_CARBON
 # Preserve 0.5 residual OC + 0.375 NPBRC + 0.125 PBRC carbon closure.
 # GFAS is already mass-based: do not apply FINN molecule/MW factor 287.
-(((GFAS_BRC_HARMONIZED_SENSITIVITY
+(((GEOSCHEM_BROWN_CARBON
 112 GFAS_FOCPI_2D $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc ocfire 2003-2100/1-12/1-31/0 RFY xy kg/m2/s * 72/75/282 1 1
 112 GFAS_OCPI_2D 0 - 2000-2100/1-12/1-31/0 C xy kg/m2/s * - 1 1
 112 GFAS_FOCPO_2D $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc ocfire 2003-2100/1-12/1-31/0 RFY xy kg/m2/s * 73/75/282 1 1
@@ -3604,7 +3602,7 @@ VerboseOnCores:              root       # Accepted values: root all
 112 GFAS_DBRCPOA_2D $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc bcfire 2003-2100/1-12/1-31/0 RFY xy kg/m2/s * 75/285 1 1
 112 GFAS_NPBRCPOA_2D $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc ocfire 2003-2100/1-12/1-31/0 RFY xy kg/m2/s * 75/283 1 1
 112 GFAS_PBRCPOA_2D $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc ocfire 2003-2100/1-12/1-31/0 RFY xy kg/m2/s * 75/284 1 1
-)))GFAS_BRC_HARMONIZED_SENSITIVITY
+)))GEOSCHEM_BROWN_CARBON
 112 GFAS_POG1_2D  -                                                       -             -                     -   -   -       * 74/76/75 1 1
 112 GFAS_POG2_2D  -                                                       -             -                     -   -   -       * 74/77/75 1 1
 112 GFAS_pFe_2D   $ROOT/GFAS/v2026-06/$YYYY/$MM/GFAS-smoke-$YYYY$MM$DD.nc so2fire       2003-2100/1-12/1-31/0 RFY xy  kg/m2/s * 75/66    1 1

@@ -67,7 +67,7 @@ class SplitContractTest(unittest.TestCase):
     def test_optics_aggregate_and_pm_origin(self):
         text = (ROOT / 'GeosCore/aerosol_mod.F90').read_text()
         self.assertIn('State_Chm%AerMass%PWTCPI(I,J,L) + State_Chm%AerMass%SWTCPI(I,J,L)', text)
-        self.assertIn('State_Chm%AerMass%WAERSL(I,J,L,8) = State_Chm%AerMass%WTCPI(I,J,L)', text)
+        self.assertRegex(text, r'WAERSL\(I,J,L,8\) = &\s+State_Chm%AerMass%PWTCPI')
         primary = text.split('       ! PM2.5 OC\n')[1].split('       ! PM2.5 dust')[0]
         secondary = text.split('       ! PM2.5 SOA\n')[1].split('       ! PM2.5 nitrate')[0]
         self.assertIn('%PWTCPI(', primary)
@@ -85,11 +85,12 @@ class SplitContractTest(unittest.TestCase):
     def test_pder_and_radiation_consumers(self):
         aerosol = (ROOT / 'GeosCore/aerosol_mod.F90').read_text()
         pder = aerosol.split('      ! PDER [um]')[1].split('#ifdef MODEL_GEOS')[0]
-        self.assertEqual(pder.count('%WTCPI(I,J,L)'), 2)
-        self.assertNotIn('%PWTCPI(', pder)  # Already included in WTCPI; never add twice.
-        self.assertNotIn('%SWTCPI(', pder)
+        self.assertNotIn('%WTCPI(', pder)
+        self.assertEqual(pder.count('%PWTCPI(I,J,L)'), 2)
+        self.assertEqual(pder.count('%SWTCPI(I,J,L)'), 2)
         cloudj = (ROOT / 'GeosCore/cldj_interface_mod.F90').read_text()
-        self.assertIn('AERSP(L,S_rhx) = ( State_Chm%AerMass%WTCPI(I,J,L)', cloudj)
+        self.assertIn('AERSP(L,S_rhx) = ( State_Chm%AerMass%PWTCPI(I,J,L)', cloudj)
+        self.assertIn('+ State_Chm%AerMass%SWTCPI(I,J,L)', cloudj)
         self.assertIn('RTODAER(I,J,L,IWV,NRT)     = ODAER(I,J,L,IWV,N)', aerosol)
         self.assertIn('NRT=N+2', aerosol)
         rrtmg = (ROOT / 'GeosCore/rrtmg_rad_transfer_mod.F90').read_text()
@@ -177,7 +178,7 @@ MODULE State_Chm_Mod
  REAL(real64), POINTER :: Conc(:,:,:) => NULL()
  END TYPE
  TYPE AerMassType
- REAL(real64) :: BRCPI(2,2,2),BRCPO(2,2,2),NPBRC(2,2,2),WTCPI(2,2,2)
+ REAL(real64) :: BRCPI(2,2,2),BRCPO(2,2,2),NPBRC(2,2,2)
  REAL(real64) :: PWTCPI(2,2,2),SWTCPI(2,2,2),FSOAS(2,2,2),PBRC(2,2,2)
  REAL(real64) :: OCFOPOA(2,2),OCFPOA(2,2),OCPO(2,2,2),OCPISOA(2,2,2)
  REAL(real64) :: SO4_NH4_NIT(2,2,2),SNAOM(2,2,2),R_OMSNA(2,2,2),PDER(2,2,2)
@@ -249,7 +250,7 @@ MODULE Actual_WTC_Code
  TYPE(OptInput), INTENT(IN) :: Input_Opt
  TYPE(SpcConc), POINTER :: Spc(:)
  INTEGER :: I,J,L
- INTEGER,PARAMETER :: id_BRC_WTC=1,id_BRC_PWTC=4,id_BRC_SWTC=2,id_BRC_SOA=5,id_BRC_NPBRC=6
+ INTEGER,PARAMETER :: id_BRC_PWTC=4,id_BRC_SWTC=2,id_BRC_SOA=5,id_BRC_NPBRC=6
  INTEGER,PARAMETER :: id_FSOAS=3,id_BRC_PBRC=7,id_BRC_DBRC=8
  REAL(fp) :: AIRVOL(2,2,2)
  AIRVOL=1.0_fp

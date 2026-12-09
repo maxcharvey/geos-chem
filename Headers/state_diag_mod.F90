@@ -795,14 +795,14 @@ MODULE State_Diag_Mod
      REAL(f4),           POINTER :: BrCFluxFSOAP2FSOAS(:,:,:)
      LOGICAL                     :: Archive_BrCFluxFSOAP2FSOAS
 
-     REAL(f4),           POINTER :: BrCFluxFSOAS2BRC(:,:,:)
-     LOGICAL                     :: Archive_BrCFluxFSOAS2BRC
+     REAL(f4),           POINTER :: BrCFluxFSOAS2BRCSOA(:,:,:)
+     LOGICAL                     :: Archive_BrCFluxFSOAS2BRCSOA
 
-     REAL(f4),           POINTER :: BrCFluxBRC2WTC(:,:,:)
-     LOGICAL                     :: Archive_BrCFluxBRC2WTC
+     REAL(f4),           POINTER :: BrCFluxBRCSOA2SWTC(:,:,:)
+     LOGICAL                     :: Archive_BrCFluxBRCSOA2SWTC
 
-     REAL(f4),           POINTER :: BrCFluxNPBRC2WTC(:,:,:)
-     LOGICAL                     :: Archive_BrCFluxNPBRC2WTC
+     REAL(f4),           POINTER :: BrCFluxNPBRCPOA2PWTC(:,:,:)
+     LOGICAL                     :: Archive_BrCFluxNPBRCPOA2PWTC
 
      REAL(f4),           POINTER :: BrCDryAODWL1(:,:,:)
      LOGICAL                     :: Archive_BrCDryAODWL1
@@ -2359,14 +2359,14 @@ CONTAINS
     State_Diag%BrCFluxFSOAP2FSOAS                 => NULL()
     State_Diag%Archive_BrCFluxFSOAP2FSOAS         = .FALSE.
 
-    State_Diag%BrCFluxFSOAS2BRC                   => NULL()
-    State_Diag%Archive_BrCFluxFSOAS2BRC           = .FALSE.
+    State_Diag%BrCFluxFSOAS2BRCSOA                   => NULL()
+    State_Diag%Archive_BrCFluxFSOAS2BRCSOA           = .FALSE.
 
-    State_Diag%BrCFluxBRC2WTC                     => NULL()
-    State_Diag%Archive_BrCFluxBRC2WTC             = .FALSE.
+    State_Diag%BrCFluxBRCSOA2SWTC                     => NULL()
+    State_Diag%Archive_BrCFluxBRCSOA2SWTC             = .FALSE.
 
-    State_Diag%BrCFluxNPBRC2WTC                   => NULL()
-    State_Diag%Archive_BrCFluxNPBRC2WTC           = .FALSE.
+    State_Diag%BrCFluxNPBRCPOA2PWTC                   => NULL()
+    State_Diag%Archive_BrCFluxNPBRCPOA2PWTC           = .FALSE.
 
     State_Diag%BrCDryAODWL1                       => NULL()
     State_Diag%Archive_BrCDryAODWL1               = .FALSE.
@@ -9753,7 +9753,7 @@ CONTAINS
        !--------------------------------------------------------------------
        ! FSOAS --> BRCSOA Flux
        !--------------------------------------------------------------------
-       diagID = 'BrCFluxFSOAS2BRC'
+       diagID = 'BrCFluxFSOAS2BRCSOA'
        CALL Init_and_Register(                                               &
             Input_Opt      = Input_Opt,                                      &
             State_Chm      = State_Chm,                                      &
@@ -9761,8 +9761,8 @@ CONTAINS
             State_Grid     = State_Grid,                                     &
             DiagList       = Diag_List,                                      &
             TaggedDiagList = TaggedDiag_List,                                &
-            Ptr2Data       = State_Diag%BrCFluxFSOAS2BRC,                    &
-            archiveData    = State_Diag%Archive_BrCFluxFSOAS2BRC,            &
+            Ptr2Data       = State_Diag%BrCFluxFSOAS2BRCSOA,                    &
+            archiveData    = State_Diag%Archive_BrCFluxFSOAS2BRCSOA,            &
             diagId         = diagId,                                         &
             RC             = RC                                             )
 
@@ -9775,7 +9775,7 @@ CONTAINS
        !--------------------------------------------------------------------
        ! BRCSOA --> WTC Flux
        !--------------------------------------------------------------------
-       diagID = 'BrCFluxBRC2WTC'
+       diagID = 'BrCFluxBRCSOA2SWTC'
        CALL Init_and_Register(                                               &
             Input_Opt      = Input_Opt,                                      &
             State_Chm      = State_Chm,                                      &
@@ -9783,8 +9783,8 @@ CONTAINS
             State_Grid     = State_Grid,                                     &
             DiagList       = Diag_List,                                      &
             TaggedDiagList = TaggedDiag_List,                                &
-            Ptr2Data       = State_Diag%BrCFluxBRC2WTC,                      &
-            archiveData    = State_Diag%Archive_BrCFluxBRC2WTC,              &
+            Ptr2Data       = State_Diag%BrCFluxBRCSOA2SWTC,                      &
+            archiveData    = State_Diag%Archive_BrCFluxBRCSOA2SWTC,              &
             diagId         = diagId,                                         &
             RC             = RC                                             )
 
@@ -9797,7 +9797,7 @@ CONTAINS
        !--------------------------------------------------------------------
        ! NPBRCPOA --> WTC Flux
        !--------------------------------------------------------------------
-       diagID = 'BrCFluxNPBRC2WTC'
+       diagID = 'BrCFluxNPBRCPOA2PWTC'
        CALL Init_and_Register(                                               &
             Input_Opt      = Input_Opt,                                      &
             State_Chm      = State_Chm,                                      &
@@ -9805,8 +9805,8 @@ CONTAINS
             State_Grid     = State_Grid,                                     &
             DiagList       = Diag_List,                                      &
             TaggedDiagList = TaggedDiag_List,                                &
-            Ptr2Data       = State_Diag%BrCFluxNPBRC2WTC,                    &
-            archiveData    = State_Diag%Archive_BrCFluxNPBRC2WTC,            &
+            Ptr2Data       = State_Diag%BrCFluxNPBRCPOA2PWTC,                    &
+            archiveData    = State_Diag%Archive_BrCFluxNPBRCPOA2PWTC,            &
             diagId         = diagId,                                         &
             RC             = RC                                             )
 
@@ -15368,18 +15368,18 @@ CONTAINS
                    RC       = RC                                            )
     IF ( RC /= GC_SUCCESS ) RETURN
 
-    CALL Finalize( diagId   = 'BrCFluxFSOAS2BRC',                            &
-                   Ptr2Data = State_Diag%BrCFluxFSOAS2BRC,                   &
+    CALL Finalize( diagId   = 'BrCFluxFSOAS2BRCSOA',                            &
+                   Ptr2Data = State_Diag%BrCFluxFSOAS2BRCSOA,                   &
                    RC       = RC                                            )
     IF ( RC /= GC_SUCCESS ) RETURN
 
-    CALL Finalize( diagId   = 'BrCFluxBRC2WTC',                              &
-                   Ptr2Data = State_Diag%BrCFluxBRC2WTC,                     &
+    CALL Finalize( diagId   = 'BrCFluxBRCSOA2SWTC',                              &
+                   Ptr2Data = State_Diag%BrCFluxBRCSOA2SWTC,                     &
                    RC       = RC                                            )
     IF ( RC /= GC_SUCCESS ) RETURN
 
-    CALL Finalize( diagId   = 'BrCFluxNPBRC2WTC',                            &
-                   Ptr2Data = State_Diag%BrCFluxNPBRC2WTC,                   &
+    CALL Finalize( diagId   = 'BrCFluxNPBRCPOA2PWTC',                            &
+                   Ptr2Data = State_Diag%BrCFluxNPBRCPOA2PWTC,                   &
                    RC       = RC                                            )
     IF ( RC /= GC_SUCCESS ) RETURN
 
@@ -18088,21 +18088,21 @@ CONTAINS
        IF ( isRank    ) Rank  =  3
 
     ELSE IF ( TRIM( Name_AllCaps ) == 'BRCFLUXFSOAP2FSOAS' ) THEN
-       IF ( isDesc    ) Desc  = 'Precursor mass transferred from FSOAP to FSOAS per chemistry step'
+       IF ( isDesc    ) Desc  = 'Organic matter transferred from FSOAP to FSOAS per chemistry step'
        IF ( isUnits   ) Units = 'kg'
        IF ( isRank    ) Rank  =  3
 
-    ELSE IF ( TRIM( Name_AllCaps ) == 'BRCFLUXFSOAS2BRC' ) THEN
+    ELSE IF ( TRIM( Name_AllCaps ) == 'BRCFLUXFSOAS2BRCSOA' ) THEN
        IF ( isDesc    ) Desc  = 'Organic matter removed from FSOAS to form BRCSOA per chemistry step'
        IF ( isUnits   ) Units = 'kg'
        IF ( isRank    ) Rank  =  3
 
-    ELSE IF ( TRIM( Name_AllCaps ) == 'BRCFLUXBRC2WTC' ) THEN
-       IF ( isDesc    ) Desc  = 'Carbon mass transferred from BRCSOA to SWTC per chemistry step'
+    ELSE IF ( TRIM( Name_AllCaps ) == 'BRCFLUXBRCSOA2SWTC' ) THEN
+       IF ( isDesc    ) Desc  = 'Organic matter transferred from BRCSOA to SWTC per chemistry step'
        IF ( isUnits   ) Units = 'kg'
        IF ( isRank    ) Rank  =  3
 
-    ELSE IF ( TRIM( Name_AllCaps ) == 'BRCFLUXNPBRC2WTC' ) THEN
+    ELSE IF ( TRIM( Name_AllCaps ) == 'BRCFLUXNPBRCPOA2PWTC' ) THEN
        IF ( isDesc    ) Desc  = 'Carbon mass transferred from NPBRCPOA to PWTC per chemistry step'
        IF ( isUnits   ) Units = 'kg'
        IF ( isRank    ) Rank  =  3

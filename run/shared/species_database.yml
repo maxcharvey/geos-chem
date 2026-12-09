@@ -5094,7 +5094,7 @@ BRCSOA:
   Is_WetDep: true
   Is_HygroGrowth: true
   Density: 1300.0
-  MW_g: 12.01
+  MW_g: 150
   DD_DvzAerSnow: 0.03
   DD_F0: 0.0
   DD_Hstar: 0.0
@@ -5132,7 +5132,7 @@ SWTC:
   # Growth/optics use the shared white-carbon bin; do not register a duplicate bin.
   Is_HygroGrowth: false
   Density: 1300.0
-  MW_g: 12.01
+  MW_g: 150
   DD_DvzAerSnow: 0.03
   DD_F0: 0.0
   DD_Hstar: 0.0

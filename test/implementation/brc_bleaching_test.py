@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "GeosCore/brc_mod.F90"
 DIAGNOSTICS = (
     "BrCTauBleach", "BrCKBleach", "BrCEtaBBOA", "BrCTemp", "BrCRH",
-    "BrCO3ppbv", "BrCFluxBRC2WTC", "BrCFluxNPBRC2WTC",
+    "BrCO3ppbv", "BrCFluxBRCSOA2SWTC", "BrCFluxNPBRCPOA2PWTC",
 )
 
 # Keep the model-facing test state small. Chemistry storage is REAL8 and

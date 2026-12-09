@@ -20,13 +20,16 @@ class SplitContractTest(unittest.TestCase):
     def test_species_physics_and_zero_provenance_backgrounds(self):
         db = blocks()
         # Is_HygroGrowth is deliberately a single aggregate-bin registration.
-        metadata = {'FullName', 'Is_HygroGrowth', 'Background_VV'}
+        metadata = {'FullName', 'Is_HygroGrowth', 'Background_VV', 'MW_g'}
         reference = {k: v for k, v in db['PWTC'].items() if k not in metadata}
         for name in ('PWTC', 'SWTC'):
             self.assertEqual({k: v for k, v in db[name].items() if k not in metadata}, reference)
             self.assertEqual(db[name]['Is_HygroGrowth'], 'false')
             self.assertEqual(float(db[name]['Background_VV']), 0.0)
         self.assertNotIn('WTC', db)
+        self.assertEqual(float(db['PWTC']['MW_g']), 12.01)
+        self.assertEqual(float(db['SWTC']['MW_g']), 150.0)
+        self.assertEqual(float(db['BRCSOA']['MW_g']), 150.0)
 
     def test_templates_register_both_tracers(self):
         for simulation in ('fullchem', 'aerosol'):

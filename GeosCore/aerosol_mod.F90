@@ -587,7 +587,6 @@ CONTAINS
           IF ( id_BRC_SOA > 0 ) THEN
              State_Chm%AerMass%BRCPI(I,J,L) =                      &
                 Spc(id_BRC_SOA)%Conc(I,J,L)                        &
-                * State_Chm%AerMass%OCFOPOA(I,J)                   &
                 / AIRVOL(I,J,L)
           ENDIF
 
@@ -607,8 +606,7 @@ CONTAINS
           ENDIF
           IF ( id_BRC_SWTC > 0 ) THEN
              State_Chm%AerMass%SWTCPI(I,J,L) = &
-                Spc(id_BRC_SWTC)%Conc(I,J,L) &
-                * State_Chm%AerMass%OCFOPOA(I,J) / AIRVOL(I,J,L)
+                Spc(id_BRC_SWTC)%Conc(I,J,L) / AIRVOL(I,J,L)
           ENDIF
 
           ! FSOAS -> FSOAS (bin N=9; already kg_OM, no OM:OC)

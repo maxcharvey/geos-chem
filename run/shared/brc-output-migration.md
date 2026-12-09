@@ -13,3 +13,10 @@ and SWTC. Species mole mixing ratios are distinct quantities and cannot
 be added to recover that optical input once the molecular weights differ.
 A legacy checkpoint must contain both component fields. A checkpoint
 containing only WTC provides no unique split.
+
+| Legacy transfer | Replacement | Amount per chemistry step per grid box |
+| --- | --- | --- |
+| BrCFluxFSOAP2FSOAS | BrCFluxFSOAP2FSOAS | kg OM |
+| BrCFluxFSOAS2BRC | BrCFluxFSOAS2BRCSOA | kg OM |
+| BrCFluxBRC2WTC | BrCFluxBRCSOA2SWTC | kg OM |
+| BrCFluxNPBRC2WTC | BrCFluxNPBRCPOA2PWTC | kg C |

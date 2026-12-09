@@ -58,14 +58,14 @@ PROGRAM WTC_SPLIT_TEST
  ENDDO
  CALL FAMILY_MASS(State,Diag,Grid,.true.)
  CALL CLOSE(Diag%BrCPriMass,6.0_fp+7.0_fp+8.0_fp+4.0_fp,'Primary family')
- CALL CLOSE(Diag%BrCSecMass,3.0_fp/OMOC_BBOA+5.0_fp+2.0_fp,'Secondary family')
- CALL CLOSE(Diag%BrCWhiteMass,4.0_fp+2.0_fp,'White total')
+ CALL CLOSE(Diag%BrCSecMass,(3.0_fp+5.0_fp+2.0_fp)/OMOC_BBOA,'Secondary family')
+ CALL CLOSE(Diag%BrCWhiteMass,4.0_fp+2.0_fp/OMOC_BBOA,'White total')
  IF(ANY(ABS(Diag%BrCTotMass-Diag%BrCPriMass-Diag%BrCSecMass)>1e-13_fp)) &
     ERROR STOP 'Total attribution identity'
  IF(ANY(ABS(Diag%BrCBleachedFrac-Diag%BrCWhiteMass/Diag%BrCTotMass)>1e-14_fp)) &
     ERROR STOP 'Bleached fraction'
  OldPri=Diag%BrCPriMass; OldSec=Diag%BrCSecMass; OldTotal=Diag%BrCTotMass
- ! Explicitly remove carbon from both parents before receiving the same amounts.
+ ! Remove each parent’s mass on its native basis before transfer.
  State%Species(6)%Conc=State%Species(6)%Conc-0.75_fp
  State%Species(5)%Conc=State%Species(5)%Conc-1.25_fp
  NPBRC_CONV=0.75_fp; BRCSOA_CONV=1.25_fp
@@ -99,7 +99,7 @@ PROGRAM WTC_SPLIT_TEST
  IF(ANY(ABS(Diag%BrCSecMass-OldSec)>1e-13_fp)) ERROR STOP 'Secondary-only archive'
  Diag%Archive_BrCSecMass=.false.; Diag%Archive_BrCWhiteMass=.true.
  CALL FAMILY_MASS(State,Diag,Grid,.true.)
- IF(ANY(ABS(Diag%BrCWhiteMass-8.0_fp)>1e-13_fp)) ERROR STOP 'White-only archive'
+ IF(ANY(ABS(Diag%BrCWhiteMass-(4.0_fp+4.0_fp/OMOC_BBOA))>1e-13_fp)) ERROR STOP 'White-only archive'
  ! Exercise actual aggregate and PDER expressions with physical components only.
  State%AerMass%OCFOPOA=2.1_fp
  State%AerMass%OCFPOA=1.4_fp
@@ -112,7 +112,7 @@ PROGRAM WTC_SPLIT_TEST
  State%Species(7)%Conc=7.0_fp
  State%Species(5)%Conc=5.0_fp
  State%Species(6)%Conc=6.0_fp
- OA=2.0_fp+3.0_fp+5.0_fp*2.1_fp+6.0_fp*2.1_fp+2.0_fp*7.0_fp*2.1_fp+3.0_fp
+ OA=2.0_fp+3.0_fp+5.0_fp+6.0_fp*2.1_fp+2.0_fp*7.0_fp*2.1_fp+3.0_fp
  ExpectedRadius=EXP(4.36_fp+0.20_fp*LOG((10.0_fp+OA)*1e9_fp) &
                    +0.065_fp*LOG(OA/10.0_fp))*0.001_fp/0.9_fp
  DO Mode=0,2
@@ -123,11 +123,11 @@ PROGRAM WTC_SPLIT_TEST
     CASE(0)
        State%Species(1)%Conc=1.0_fp
        State%Species(4)%Conc=4.0_fp
-       State%Species(2)%Conc=3.0_fp
+       State%Species(2)%Conc=3.0_fp*2.1_fp
     CASE(1)
        State%Species(4)%Conc=7.0_fp
     CASE(2)
-       State%Species(2)%Conc=7.0_fp
+       State%Species(2)%Conc=7.0_fp*2.1_fp
     END SELECT
     CALL MASS_AND_PDER(State,Opt)
     CALL CLOSE(State%AerMass%PWTCPI+State%AerMass%SWTCPI,14.7_fp,'White OM from both components')

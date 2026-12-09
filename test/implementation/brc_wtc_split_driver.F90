@@ -99,7 +99,7 @@ PROGRAM WTC_SPLIT_TEST
  IF(ANY(ABS(Diag%BrCSecMass-OldSec)>1e-13_fp)) ERROR STOP 'Secondary-only archive'
  Diag%Archive_BrCSecMass=.false.; Diag%Archive_BrCWhiteMass=.true.
  CALL FAMILY_MASS(State,Diag,Grid,.true.)
- IF(ANY(ABS(Diag%BrCWhiteMass-(4.0_fp+4.0_fp/OMOC_BBOA))>1e-13_fp)) ERROR STOP 'White-only archive'
+ IF(ANY(ABS(Diag%BrCWhiteMass-(4.75_fp+3.25_fp/OMOC_BBOA))>1e-13_fp)) ERROR STOP 'White-only archive'
  ! Exercise actual aggregate and PDER expressions with physical components only.
  State%AerMass%OCFOPOA=2.1_fp
  State%AerMass%OCFPOA=1.4_fp

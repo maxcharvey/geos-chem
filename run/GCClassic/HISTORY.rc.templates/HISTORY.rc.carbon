@@ -362,7 +362,7 @@ COLLECTIONS: 'Restart',
   BoundaryConditions.frequency:  00000000 030000
   BoundaryConditions.duration:   00000001 000000
   BoundaryConditions.mode:       'instantaneous'
-  BoundaryConditions.fields:     'SpeciesBC_?ADVWTC?          ',
+  BoundaryConditions.fields:     'SpeciesBC_?ADV?          ',
 ::
 #==============================================================================
 # %%%%% THE BrCDiagnostics COLLECTION %%%%%

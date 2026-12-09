@@ -497,7 +497,7 @@ COLLECTIONS: 'Restart',
 # NOTES:
 # (1) Only request diagnostics you need to reduce the overall run time.
 # (2) The ?RRTMG? wildcard includes all output except ST (strat aerosols),
-#     including split BrC tags BSOA/NPBR/WTC/FSOA/PBRC/DBRC/BRCT.
+#     including split BrC tags BSOA/NPBR/WHTC/FSOA/PBRC/DBRC/BRCT.
 #     However, if ST is included explicitly for one diagnostic then it
 #     will be included for all others that use the wildcard.
 # (3) Only enable ST if running with UCX.
@@ -545,7 +545,7 @@ COLLECTIONS: 'Restart',
                               'RadAODWL1_BRC         ',
                               'RadAODWL1_BSOA        ',
                               'RadAODWL1_NPBR        ',
-                              'RadAODWL1_WTC         ',
+                              'RadAODWL1_WHTC         ',
                               'RadAODWL1_FSOA        ',
                               'RadAODWL1_PBRC        ',
                               'RadAODWL1_DBRC        ',
@@ -1376,5 +1376,5 @@ COLLECTIONS: 'Restart',
   BoundaryConditions.frequency:  00000000 030000
   BoundaryConditions.duration:   00000001 000000
   BoundaryConditions.mode:       'instantaneous'
-  BoundaryConditions.fields:     'SpeciesBC_?ADVWTC?          ',
+  BoundaryConditions.fields:     'SpeciesBC_?ADV?          ',
 ::

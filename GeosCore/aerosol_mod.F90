@@ -102,7 +102,6 @@ MODULE AEROSOL_MOD
 
   ! BrC species IDs (M. Harvey, 19 Mar 2026)
   INTEGER :: id_BRC_SOA, id_BRC_DBRC, id_BRC_NPBRC
-  INTEGER :: id_BRC_WTC  ! Canonical bin-8 density metadata only
   INTEGER :: id_BRC_PWTC, id_BRC_SWTC
   INTEGER :: id_BRC_PBRC
   INTEGER :: id_FSOAS  ! darkened fire SOA precursor piggybacks SOAS optics
@@ -115,6 +114,7 @@ MODULE AEROSOL_MOD
   ! a new hygroscopic species) requires manual update of this mapping
   ! (ewl, 1/23/17)
   INTEGER :: Map_NRHAER(NRHAER)
+  INTEGER :: nOpticalHyg
 
   
 CONTAINS
@@ -576,7 +576,6 @@ CONTAINS
           State_Chm%AerMass%BRCPI(I,J,L) = 0.0_fp
           State_Chm%AerMass%BRCPO(I,J,L) = 0.0_fp
           State_Chm%AerMass%NPBRC(I,J,L) = 0.0_fp
-          State_Chm%AerMass%WTCPI(I,J,L) = 0.0_fp
           State_Chm%AerMass%PWTCPI(I,J,L) = 0.0_fp
           State_Chm%AerMass%SWTCPI(I,J,L) = 0.0_fp
           State_Chm%AerMass%FSOAS(I,J,L) = 0.0_fp
@@ -611,9 +610,6 @@ CONTAINS
                 Spc(id_BRC_SWTC)%Conc(I,J,L) &
                 * State_Chm%AerMass%OCFOPOA(I,J) / AIRVOL(I,J,L)
           ENDIF
-          ! WTC is derived: count each physical component once.
-          State_Chm%AerMass%WTCPI(I,J,L) = &
-             State_Chm%AerMass%PWTCPI(I,J,L) + State_Chm%AerMass%SWTCPI(I,J,L)
 
           ! FSOAS -> FSOAS (bin N=9; already kg_OM, no OM:OC)
           IF ( id_FSOAS > 0 ) THEN
@@ -1020,7 +1016,8 @@ CONTAINS
           State_Chm%AerMass%PM25(I,J,L) = State_Chm%AerMass%PM25(I,J,L)      &
              + State_Chm%AerMass%BRCPI(I,J,L) * ORG_GROWTH                   &
              + State_Chm%AerMass%NPBRC(I,J,L) * ORG_GROWTH                   &
-             + State_Chm%AerMass%WTCPI(I,J,L) * ORG_GROWTH                   &
+             + (State_Chm%AerMass%PWTCPI(I,J,L) + &
+                State_Chm%AerMass%SWTCPI(I,J,L)) * ORG_GROWTH                &
              + State_Chm%AerMass%FSOAS(I,J,L) * ORG_GROWTH                   &
              + State_Chm%AerMass%PBRC(I,J,L)  * ORG_GROWTH                   &
              + State_Chm%AerMass%BRCPO(I,J,L)
@@ -1069,7 +1066,8 @@ CONTAINS
                                             State_Chm%AerMass%OCPISOA(I,J,L) + &
                                             State_Chm%AerMass%BRCPI(I,J,L) + &
                                             State_Chm%AerMass%NPBRC(I,J,L) + &
-                                            State_Chm%AerMass%WTCPI(I,J,L) + &
+                                            (State_Chm%AerMass%PWTCPI(I,J,L) + &
+                                             State_Chm%AerMass%SWTCPI(I,J,L)) + &
                                             State_Chm%AerMass%FSOAS(I,J,L) + &
                                             State_Chm%AerMass%PBRC(I,J,L) ) * 1.0e+9_fp
 
@@ -1078,7 +1076,8 @@ CONTAINS
                                               State_Chm%AerMass%OCPISOA(I,J,L) + &
                                               State_Chm%AerMass%BRCPI(I,J,L) + &
                                               State_Chm%AerMass%NPBRC(I,J,L) + &
-                                              State_Chm%AerMass%WTCPI(I,J,L) + &
+                                              (State_Chm%AerMass%PWTCPI(I,J,L) + &
+                                               State_Chm%AerMass%SWTCPI(I,J,L)) + &
                                               State_Chm%AerMass%FSOAS(I,J,L) + &
                                               State_Chm%AerMass%PBRC(I,J,L) ) / &
                                               State_Chm%AerMass%SO4_NH4_NIT(I,J,L)
@@ -1571,7 +1570,8 @@ CONTAINS
              State_Chm%AerMass%WAERSL(I,J,L,7) = State_Chm%AerMass%NPBRC(I,J,L)
 
              ! WTC (N=8) [kg_OM/m3]
-             State_Chm%AerMass%WAERSL(I,J,L,8) = State_Chm%AerMass%WTCPI(I,J,L)
+             State_Chm%AerMass%WAERSL(I,J,L,8) = (State_Chm%AerMass%PWTCPI(I,J,L) + &
+                  State_Chm%AerMass%SWTCPI(I,J,L))
 
              ! FSOAS (N=9) [kg_OM/m3]
              State_Chm%AerMass%WAERSL(I,J,L,9) = State_Chm%AerMass%FSOAS(I,J,L)
@@ -1692,11 +1692,8 @@ CONTAINS
     ELSE
        MSDENS(7) = State_Chm%SpcData(id_OCPI)%Info%Density
     ENDIF
-    IF ( id_BRC_WTC > 0 ) THEN
-       MSDENS(8) = State_Chm%SpcData(id_BRC_WTC)%Info%Density
-    ELSE
-       MSDENS(8) = State_Chm%SpcData(id_OCPI)%Info%Density
-    ENDIF
+    ! Both white-carbon components use a dry density of 1300 kg/m3.
+    MSDENS(8) = 1300.0_fp
     IF ( id_FSOAS > 0 ) THEN
        MSDENS(9) = State_Chm%SpcData(id_FSOAS)%Info%Density
     ELSE
@@ -1784,8 +1781,12 @@ CONTAINS
     AAOD_Seen = .FALSE.
     IF ( SaveAAOD ) THEN
        DO BrC_Tag = 1, SIZE( BrC_Optical_Species )
-          NA = Ind_( BrC_Optical_Species(BrC_Tag), 'H' )
-          IF ( NA < 1 .OR. NA > State_Chm%nHygGrth .OR. NA > NRHAER ) THEN
+          IF ( BrC_Optical_Species(BrC_Tag) == 'WHITECARBON' ) THEN
+             NA = nOpticalHyg
+          ELSE
+             NA = Ind_( BrC_Optical_Species(BrC_Tag), 'H' )
+          ENDIF
+          IF ( NA < 1 .OR. NA > nOpticalHyg .OR. NA > NRHAER ) THEN
              ErrMsg = 'Missing hygroscopic BrC optical carrier: ' // TRIM(BrC_Optical_Species(BrC_Tag))
              CALL GC_Error( ErrMsg, RC, 'RDAER in aerosol_mod.F90' )
              RETURN
@@ -2268,7 +2269,7 @@ CONTAINS
                 !  Hygroscopic growth of Organic Carbon     [unitless]
                 !  Hygroscopic growth of Sea Salt (accum)   [unitless]
                 !  Hygroscopic growth of Sea Salt (coarse)  [unitless]
-                IF ( NA <= State_Chm%nHygGrth .AND. &
+                IF ( NA <= nOpticalHyg .AND. &
                      State_Diag%Archive_AerHygGrowth .AND. &
                      L <= State_Met%MaxChemLev       .AND. &
                      ODSWITCH.EQ.1 ) THEN
@@ -2574,7 +2575,7 @@ CONTAINS
        ! Loop over state-backed hygroscopic aerosols.  In an ordinary
        ! brown_carbon:false state, inactive bins 6:11 have no HYG
        ! diagnostic entry even though the optics layout retains them.
-       DO NA = 1, State_Chm%nHygGrth
+       DO NA = 1, nOpticalHyg
 
           ! Get ID following ordering of aerosol densities in RD_AOD
           N = Map_NRHAER(NA)
@@ -2723,7 +2724,7 @@ CONTAINS
     IF ( Input_Opt%amIRoot .AND. PRESENT( ODSWITCH ) ) THEN
        IF ( ODSWITCH == 1 .AND. Input_Opt%NWVSELECT >= 1 ) THEN
           DBG_NA(:) = 0
-          DO NA = 1, State_Chm%nHygGrth
+          DO NA = 1, nOpticalHyg
              SELECT CASE ( Map_NRHAER(NA) )
              CASE ( 6 )
                 DBG_NA(1) = NA
@@ -2794,7 +2795,7 @@ CONTAINS
        !$OMP SCHEDULE( DYNAMIC      )
        ! Loop over state-backed hygroscopic aerosols.  See Init_Aerosol for
        ! the fixed-layout handling of inactive brown_carbon:false bins.
-       DO NA = 1, State_Chm%nHygGrth
+       DO NA = 1, nOpticalHyg
 
           ! Get ID following ordering of aerosol densities in RD_AOD
           N = Map_NRHAER(NA)
@@ -2993,7 +2994,6 @@ CONTAINS
        id_LVOCOA     = Ind_( 'LVOCOA'  )
 
        ! BrC species IDs (M. Harvey, 19 Mar 2026)
-       id_BRC_WTC    = Ind_( 'WTC'     ) ! Metadata only, never mass
        id_BRC_PWTC   = Ind_( 'PWTC'    )
        id_BRC_SWTC   = Ind_( 'SWTC'    )
        id_BRC_SOA    = Ind_( 'BRCSOA'  )
@@ -3041,7 +3041,9 @@ CONTAINS
 
        ! A larger state map cannot be represented by the fixed optical
        ! layout.  Stop instead of silently truncating a caller's species map.
-       IF ( State_Chm%nHygGrth > NRHAER ) THEN
+       nOpticalHyg = State_Chm%nHygGrth
+       IF ( Input_Opt%LBRC ) nOpticalHyg = nOpticalHyg + 1
+       IF ( nOpticalHyg > NRHAER ) THEN
           ErrMsg = 'State_Chm%nHygGrth exceeds the fixed NRHAER aerosol layout!'
           CALL GC_ERROR( ErrMsg, RC, 'Init_Aerosol in aerosol_mod.F90' )
           RETURN
@@ -3074,8 +3076,6 @@ CONTAINS
                 Map_NRHAER(N) = 6
              CASE ( 'NPBRCPOA' )
                 Map_NRHAER(N) = 7
-             CASE ( 'WTC' )
-                Map_NRHAER(N) = 8
              CASE ( 'FSOAS' )
                 Map_NRHAER(N) = 9
              CASE ( 'PBRCPOA' )
@@ -3098,8 +3098,9 @@ CONTAINS
        ! Reject duplicate and missing canonical optical bins when BrC is
        ! enabled.  The state species may be in any order.
        IF ( Input_Opt%LBRC ) THEN
+          Map_NRHAER(nOpticalHyg) = 8
           CALL VALIDATE_BRC_AEROSOL_MAP(                                &
-             Map_NRHAER(1:State_Chm%nHygGrth), NRHAER,                 &
+             Map_NRHAER(1:nOpticalHyg), NRHAER,                 &
              DuplicateEntry, MissingBin )
 
           IF ( DuplicateEntry > 0 ) THEN

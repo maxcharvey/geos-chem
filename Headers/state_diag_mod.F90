@@ -76,8 +76,8 @@ MODULE State_Diag_Mod
 ! !PUBLIC DATA MEMBERS:
 !
   ! Species labels for the canonical BrC optical carriers (including WTC).
-  CHARACTER(LEN=8), PARAMETER, PUBLIC :: BrC_Optical_Species(6) = &
-       [ CHARACTER(LEN=8) :: 'BRCSOA', 'NPBRCPOA', 'WTC', 'FSOAS', 'PBRCPOA', 'DBRCPOA' ]
+  CHARACTER(LEN=11), PARAMETER, PUBLIC :: BrC_Optical_Species(6) = &
+       [ CHARACTER(LEN=11) :: 'BRCSOA', 'NPBRCPOA', 'WHITECARBON', 'FSOAS', 'PBRCPOA', 'DBRCPOA' ]
 
   !=========================================================================
   ! Type for mapping objects
@@ -18232,7 +18232,7 @@ CONTAINS
 ! !USES:
 !
     USE ErrCode_Mod
-    USE State_Chm_Mod, ONLY : ChmState
+    USE State_Chm_Mod, ONLY : ChmState, Ind_
 !
 ! !INPUT PARAMETERS:
 !
@@ -18275,10 +18275,6 @@ CONTAINS
           numTags = State_Chm%nSpecies
        CASE( 'ADV',     'A' )
           numTags = State_Chm%nAdvect
-       CASE( 'ADVWTC' )
-          ! Output-only wildcard: physical tracers plus derived WTC when active.
-          numTags = State_Chm%nAdvect
-          IF ( Ind_('WTC') > State_Chm%nAdvect ) numTags = numTags + 1
        CASE( 'AER'          )
           numTags = State_Chm%nAeroSpc
        CASE( 'DRY',     'D' )
@@ -18297,6 +18293,7 @@ CONTAINS
           numTags = SIZE(BrC_Optical_Species)
        CASE( 'HYG',     'H' )
           numTags = State_Chm%nHygGrth
+          IF ( Ind_('PWTC') > 0 .AND. Ind_('SWTC') > 0 ) numTags = numTags + 1
        CASE( 'KPP',     'K' )
           numTags = State_Chm%nKppSpc
        CASE( 'LOS',     'X' )
@@ -18433,9 +18430,6 @@ CONTAINS
     ! Get mapping index
     !=======================================================================
     SELECT CASE( TRIM( tagID ) )
-       CASE( 'ADVWTC' )
-          D = N
-          IF ( N > State_Chm%nAdvect ) D = Ind_('WTC')
        CASE( 'ALL', 'ADV',   'DUSTBIN', 'TOMASBIN', 'PRD',                   &
              'LOS', 'RRTMG', 'UVFLX',   'RXN', 'BRCOPT'                       )
           D = N
@@ -18448,6 +18442,10 @@ CONTAINS
        CASE( 'GAS'  )
           D = State_Chm%Map_GasSpc(N)
        CASE( 'HYG'  )
+          IF ( N > State_Chm%nHygGrth ) THEN
+             tagName = 'WhiteCarbon'
+             RETURN
+          ENDIF
           D = State_Chm%Map_HygGrth(N)
        CASE( 'VAR'  )
           D = State_Chm%Map_KppVar(N)
@@ -18799,8 +18797,12 @@ CONTAINS
              index   = State_Chm%Map_KppFix(index)
              tagName = State_Chm%SpcData(index)%info%name
           CASE( 'H' )
-             index   = State_Chm%Map_HygGrth(index)
-             tagName = State_Chm%SpcData(index)%info%name
+             IF ( index > State_Chm%nHygGrth ) THEN
+                tagName = 'WhiteCarbon'
+             ELSE
+                index   = State_Chm%Map_HygGrth(index)
+                tagName = State_Chm%SpcData(index)%info%name
+             ENDIF
           CASE( 'K' )
              index   = State_Chm%Map_KppSpc(index)
              tagName = State_Chm%SpcData(index)%info%name
@@ -20231,7 +20233,7 @@ CONTAINS
              State_Diag%RadOutInd(N) = 18
           CASE( 'NPBR' )
              State_Diag%RadOutInd(N) = 19
-          CASE( 'WTC' )
+          CASE( 'WHTC' )
              State_Diag%RadOutInd(N) = 20
           CASE( 'FSOA' )
              State_Diag%RadOutInd(N) = 21
@@ -20289,7 +20291,7 @@ CONTAINS
 !
 ! !USES:
 !
-    USE CharPak_Mod,        ONLY : CntMat
+    USE CharPak_Mod,        ONLY : CntMat, To_Uppercase
     USE CharPak_Mod,        ONLY : Unique
     USE Input_Opt_Mod,      ONLY : OptInput
     USE State_Chm_Mod,      ONLY : Ind_
@@ -20468,6 +20470,8 @@ CONTAINS
              mapData%slot2id(index) = State_Chm%Map_Prod(index)
           ELSE
              mapData%slot2id(index) = Ind_( spcName, indFlag )
+             IF ( indFlag == 'H' .AND. spcName == 'WhiteCarbon' ) &
+                  mapData%slot2id(index) = State_Chm%nHygGrth + 1
           ENDIF
        ENDDO
 
@@ -20550,6 +20554,9 @@ CONTAINS
              ! Otherwise, this is a defined species.
              ! Call Ind_() to get the proper index
              mapData%slot2id(TagItem%index) = Ind_( TagItem%name, indFlag )
+             IF ( indFlag == 'H' .AND. To_Uppercase(TagItem%name) == 'WHITECARBON' .AND. &
+                  Ind_('PWTC') > 0 .AND. Ind_('SWTC') > 0 ) &
+                  mapData%slot2id(TagItem%index) = State_Chm%nHygGrth + 1
 
           ENDIF
 
@@ -22335,6 +22342,7 @@ CONTAINS
 !
 ! !USES:
 !
+    USE Charpak_Mod, ONLY : To_Uppercase
     USE ErrCode_Mod
 !
 ! !INPUT PARAMETERS:

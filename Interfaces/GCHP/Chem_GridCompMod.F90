@@ -861,22 +861,6 @@ CONTAINS
     ENDIF
 
 #if !defined( MODEL_GEOS )
-    ! WTC is derived from PWTC and SWTC, so it is absent from both the
-    ! transported species list and the KPP mechanism. Keep an internal
-    ! field for the GEOS-Chem state mapping without advecting or loading it.
-    IF ( ANY(AdvSpc(1:Nadv) == 'PWTC') .AND. &
-         ANY(AdvSpc(1:Nadv) == 'SWTC') ) THEN
-       CALL MAPL_AddInternalSpec( GC,                                        &
-            SHORT_NAME = TRIM(SPFX)//'WTC',                                  &
-            LONG_NAME  = 'Derived white carbon from PWTC and SWTC',          &
-            UNITS      = 'mol mol-1',                                        &
-            PRECISION  = ESMF_KIND_R8,                                       &
-            DIMS       = MAPL_DimsHorzVert,                                  &
-            VLOCATION  = MAPL_VLocationCenter,                              &
-            RESTART    = MAPL_RestartSkip,                                   &
-                         __RC__ )
-    ENDIF
-
     ! Add other internal state variables as real8 for GCHP
 
     call MAPL_AddInternalSpec(GC, &

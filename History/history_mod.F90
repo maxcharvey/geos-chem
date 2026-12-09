@@ -2969,7 +2969,6 @@ CONTAINS
 ! !USES:
 !
     USE Charpak_Mod,           ONLY : To_UpperCase
-    USE BRC_WTC_Output_Mod
     USE ErrCode_Mod
     USE HistContainer_Mod
     USE HistItem_Mod,          ONLY : HistItem
@@ -3011,7 +3010,6 @@ CONTAINS
 !
 ! !LOCAL VARIABLES:
 !
-    TYPE(BRC_WTC_Map) :: WtcOutput
 !
     ! Scalars
     LOGICAL                          :: DoClose
@@ -3038,7 +3036,6 @@ CONTAINS
     ! Initialize
     !=======================================================================
     RC         =  GC_SUCCESS
-    WtcOutput = BRC_WTC_Output_Ids()
     DoClose    = .FALSE.
     DoWrite    = .FALSE.
     Collection => NULL()
@@ -3111,7 +3108,7 @@ CONTAINS
           !$OMP PRIVATE( N, S   )
           DO S = 1, mapData%nSlots
              N = mapData%slot2id(S)
-             CALL BRC_Copy_Species_Output(State_Chm, N, State_Diag%SpeciesBC(:,:,:,S), WtcOutput)
+             State_Diag%SpeciesBC(:,:,:,S) = State_Chm%Species(N)%Conc
           ENDDO
           !$OMP END PARALLEL DO
 

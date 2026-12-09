@@ -568,7 +568,7 @@ CONTAINS
 !    Step 2c: PBRCPOA persists as emitted primary BrC-POA
 !    Step 3: SWTC receives BRCSOA mass; PWTC receives NPBRCPOA mass
 !
-!  FSOAS, BRCSOA, WTC, PWTC and SWTC are required. FSOAP and
+!  FSOAS, BRCSOA, PWTC and SWTC are required. FSOAP and
 !  NPBRCPOA are optional: absent pathways are skipped. PBRCPOA and DBRCPOA
 !  are optional passive species here. The online aerosol mapping can impose
 !  additional species requirements independently of this chemistry guard.
@@ -616,7 +616,7 @@ CONTAINS
 ! !LOCAL VARIABLES:
 !
    INTEGER            :: I, J, L
-   INTEGER            :: id_FSOAP, id_FSOAS, id_BRCSOA, id_WTC, id_PWTC, id_SWTC
+   INTEGER            :: id_FSOAP, id_FSOAS, id_BRCSOA, id_PWTC, id_SWTC
    INTEGER            :: id_NPBRCPOA, id_DBRCPOA, id_PBRCPOA
    LOGICAL            :: DebugBrC
    REAL(fp)           :: Flux_FSOAP
@@ -636,12 +636,11 @@ CONTAINS
 
    !-----------------------------------------------------------------
    ! Look up species IDs - reject missing required chemistry species
-   ! FSOAP and NPBRCPOA are optional; FSOAS, BRCSOA, WTC, PWTC, SWTC are required
+   ! FSOAP and NPBRCPOA are optional; FSOAS, BRCSOA, PWTC, SWTC are required
    !-----------------------------------------------------------------
    id_FSOAP    = Ind_('FSOAP'   )
    id_FSOAS    = Ind_('FSOAS'   )
    id_BRCSOA   = Ind_('BRCSOA'  )
-   id_WTC      = Ind_('WTC'     ) ! Derived output identity only
    id_PWTC     = Ind_('PWTC'    )
    id_SWTC     = Ind_('SWTC'    )
    id_NPBRCPOA = Ind_('NPBRCPOA')
@@ -650,7 +649,7 @@ CONTAINS
 
    ! Fail before allocating arrays or advancing any BrC chemistry.
    ErrMsg = BRC_REQUIRED_SPECIES_ERROR( &
-      (/ id_FSOAS, id_BRCSOA, id_WTC, id_PWTC, id_SWTC /) )
+      (/ id_FSOAS, id_BRCSOA, id_PWTC, id_SWTC /) )
    IF ( LEN_TRIM( ErrMsg ) > 0 ) THEN
       CALL GC_Error( ErrMsg, RC, ThisLoc )
       RETURN

@@ -818,7 +818,7 @@ CONTAINS
                 ! niche (same for trop-only O3).
                 RRTMGOutputs = (/'O3  ','ME  ','SU  ','NI  ','AM  ',       &
                                   'BC  ','OA  ','SS  ','DU  ','PM  ',       &
-                                  'BRC ','BSOA','NPBR','WTC ',              &
+                                  'BRC ','BSOA','NPBR','WHTC',              &
                                   'FSOA','PBRC','DBRC','BRCT'/)
                 DO N = 1, SIZE(rrtmgOutputs,1)
                    IF ( .not. ANY( RadOut == TRIM(rrtmgOutputs(N)) ) ) THEN

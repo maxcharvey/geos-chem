@@ -1549,7 +1549,6 @@ CONTAINS
 ! !USES:
 !
     USE CMN_SIZE_MOD,       ONLY : NDUST, NAER
-    USE BRC_WTC_Output_Mod
     USE ErrCode_Mod
     USE Input_Opt_Mod,      ONLY : OptInput
     USE Ncdf_Mod,           ONLY : GET_TAU0
@@ -1598,7 +1597,6 @@ CONTAINS
 !
 ! !LOCAL VARIABLES:
 !
-    TYPE(BRC_WTC_Map) :: WtcOutput
 !
     LOGICAL, SAVE       :: FIRST = .TRUE.
     LOGICAL             :: IS_FULLCHEM, LINTERP
@@ -1646,7 +1644,6 @@ CONTAINS
 
     ! Initialize
     RC = GC_SUCCESS
-    WtcOutput = BRC_WTC_Output_Ids()
 
     ! Get fields from Input_Opt
     IS_FULLCHEM = Input_Opt%ITS_A_FULLCHEM_SIM
@@ -1775,7 +1772,7 @@ CONTAINS
 
                    ! Species concentration [v/v dry] -> [molec/cm3]
                    N       = PVAR(V)
-                   VARI(V) = BRC_Species_Output_Cell(State_Chm, N, I, J, L, WtcOutput)                              &
+                   VARI(V) = State_Chm%Species(N)%Conc(I,J,L)                              &
                            / AIRMW                                           &
                            * State_Met%AIRDEN(I,J,L)                         &
                            * AVO                                             &
@@ -2315,7 +2312,7 @@ CONTAINS
                 N       = PVAR(V) - 100000
 
                 ! Species concentration is in [v/v dry]
-                VARI(V) = BRC_Species_Output_Cell(State_Chm, N, I, J, L, WtcOutput)
+                VARI(V) = State_Chm%Species(N)%Conc(I,J,L)
 
                 IF ( VARI(V) < TINY ) VARI(V) = 0.0_fp
 

@@ -100,7 +100,6 @@ MODULE AerMass_Container_Mod
      REAL(fp), POINTER :: BRCPI      (:,:,:)  ! BRCSOA only [kg_OM/m3]
      REAL(fp), POINTER :: BRCPO      (:,:,:)  ! DBRCPOA [kg_OM/m3]
      REAL(fp), POINTER :: NPBRC      (:,:,:)  ! NPBRCPOA [kg_OM/m3]
-     REAL(fp), POINTER :: WTCPI      (:,:,:)  ! PWTC+SWTC derived total [kg_OM/m3]
      REAL(fp), POINTER :: PWTCPI     (:,:,:)  ! Primary WTC [kg_OM/m3]
      REAL(fp), POINTER :: SWTCPI     (:,:,:)  ! Secondary WTC [kg_OM/m3]
      REAL(fp), POINTER :: FSOAS      (:,:,:)  ! FSOAS [kg_OM/m3]
@@ -483,16 +482,6 @@ CONTAINS
     ENDIF
     Aer%NPBRC = 0.0_fp
 
-    ! Hydrophilic WTC: bleached BrC (bin N=8) [kg_OM/m3]
-    ALLOCATE( Aer%WTCPI( NX, NY, NZ ), STAT=RC )
-    CALL GC_CheckVar( 'WTCPI', 0, RC )
-    IF ( RC /= GC_SUCCESS ) THEN
-       errMsg = 'Error allocating array WTCPI!'
-       CALL GC_Error( errMsg, RC, thisLoc )
-       RETURN
-    ENDIF
-    Aer%WTCPI = 0.0_fp
-
     ! Hydrophilic PWTCPI: bleached BrC (bin N=8) [kg_OM/m3]
     ALLOCATE( Aer%PWTCPI( NX, NY, NZ ), STAT=RC )
     CALL GC_CheckVar( 'PWTCPI', 0, RC )
@@ -815,13 +804,6 @@ CONTAINS
        CALL GC_CheckVar( 'Aer%NPBRC', 2, RC )
        IF ( RC /= GC_SUCCESS ) RETURN
        Aer%NPBRC => NULL()
-    ENDIF
-
-    IF ( ASSOCIATED( Aer%WTCPI ) ) THEN
-       DEALLOCATE( Aer%WTCPI, STAT=RC )
-       CALL GC_CheckVar( 'Aer%WTCPI', 2, RC )
-       IF ( RC /= GC_SUCCESS ) RETURN
-       Aer%WTCPI => NULL()
     ENDIF
 
     IF ( ASSOCIATED( Aer%PWTCPI ) ) THEN

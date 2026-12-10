@@ -880,7 +880,8 @@ CONTAINS
                    dry_to_wet_factor = ( RAA_eff / RAA(K_rh0) )**3
                    R_interp_factor = RAA_eff / RAA(K_rhx)
                    Q_interp_factor = QAA_eff / QAA(ind_1000,K_rhx)
-                   AERSP(L,S_rhx) = ( State_Chm%AerMass%WTCPI(I,J,L)               &
+                   AERSP(L,S_rhx) = ( (State_Chm%AerMass%PWTCPI(I,J,L) + &
+                                      State_Chm%AerMass%SWTCPI(I,J,L))             &
                         * dry_to_wet_factor * Q_interp_factor / R_interp_factor )   &
                         * 1.d3 * BoxHt
 

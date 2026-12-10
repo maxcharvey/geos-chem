@@ -357,6 +357,7 @@ MODULE Input_Opt_Mod
      LOGICAL                     :: LGTMM
      CHARACTER(LEN=255)          :: GTMM_RST_FILE
      LOGICAL                     :: LARCTICRIV
+     LOGICAL                     :: LHighSoil 
      LOGICAL                     :: LKRedUV
 
      !----------------------------------------
@@ -884,6 +885,9 @@ CONTAINS
     Input_Opt%LPREINDHG              = .FALSE.
     Input_Opt%LGTMM                  = .FALSE.
     Input_Opt%GTMM_RST_FILE          = ''
+    Input_Opt%LARCTICRIV             = .FALSE.
+    Input_Opt%LHighSoil              = .FALSE.
+    Input_Opt%LKRedUV                = .FALSE.
 
     !----------------------------------------
     ! CH4 MENU fields

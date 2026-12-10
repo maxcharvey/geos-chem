@@ -393,10 +393,11 @@ CONTAINS
 
     ENDIF
 
-    !$OMP PARALLEL DO               &
-    !$OMP DEFAULT( SHARED )         &
-    !$OMP PRIVATE( I, J, L, N, K )  &
-    !$OMP SCHEDULE( DYNAMIC )
+    !$OMP PARALLEL DO                                                        &
+    !$OMP DEFAULT( SHARED                                                   )&
+    !$OMP PRIVATE( I, J, L, N, K, REFF                                      )&
+    !$OMP COLLAPSE( 3                                                       )&
+    !$OMP SCHEDULE( STATIC                                                  )
     DO L = 1, State_Grid%NZ
     DO J = 1, State_Grid%NY
     DO I = 1, State_Grid%NX
@@ -1510,9 +1511,11 @@ CONTAINS
 100       FORMAT( '     - RDAER: Using online SO4 NH4 NIT!' )
        ENDIF
 
-       !$OMP PARALLEL DO       &
-       !$OMP DEFAULT( SHARED ) &
-       !$OMP PRIVATE( I, J, L )
+       !$OMP PARALLEL DO                                                     &
+       !$OMP DEFAULT( SHARED                                                )&
+       !$OMP PRIVATE( I, J, L                                               )&
+       !$OMP COLLAPSE( 3                                                    )&
+       !$OMP SCHEDULE( STATIC                                               )
        DO L = 1, State_Grid%NZ
        DO J = 1, State_Grid%NY
        DO I = 1, State_Grid%NX
@@ -1548,9 +1551,11 @@ CONTAINS
 110       FORMAT( '     - RDAER: Using online BCPI OCPI BCPO OCPO!' )
        ENDIF
 
-       !$OMP PARALLEL DO       &
-       !$OMP DEFAULT( SHARED ) &
-       !$OMP PRIVATE( I, J, L )
+       !$OMP PARALLEL DO                                                     &
+       !$OMP DEFAULT( SHARED                                                )&
+       !$OMP PRIVATE( I, J, L                                               )&
+       !$OMP COLLAPSE( 3                                                    )&
+       !$OMP SCHEDULE( STATIC                                               )
        DO L = 1, State_Grid%NZ
        DO J = 1, State_Grid%NY
        DO I = 1, State_Grid%NX
@@ -1634,9 +1639,11 @@ CONTAINS
           ENDIF
        ENDIF
 
-       !$OMP PARALLEL DO       &
-       !$OMP DEFAULT( SHARED ) &
-       !$OMP PRIVATE( I, J, L )
+       !$OMP PARALLEL DO                                                     &
+       !$OMP DEFAULT( SHARED                                                )&
+       !$OMP PRIVATE( I, J, L                                               )&
+       !$OMP COLLAPSE( 3                                                    )&
+       !$OMP SCHEDULE( STATIC                                               )
        DO L = 1, State_Grid%NZ
        DO J = 1, State_Grid%NY
        DO I = 1, State_Grid%NX
@@ -1908,15 +1915,16 @@ CONTAINS
           ! otherwise IWV will be at user input specified wavelengths
 
           ! Loop over grid boxes
-          !$OMP PARALLEL DO                                                 &
-          !$OMP PRIVATE( I,        J,       L,        R,        IRH       ) &
-          !$OMP PRIVATE( RW,       QW,      AW,       SSW,      ASYW      ) &
-          !$OMP PRIVATE( AW0,      QW0,     SSW0,     ASYW0,    REFF      ) &
-          !$OMP PRIVATE( SCALEA,   SCALEQ,  SCALESSA, SCALEASY, FRAC      ) &
-          !$OMP PRIVATE( SCALER,   SCALEOD, SCALEVOL, DRYAREA,  TAERVOL   ) &
-          !$OMP PRIVATE( TK,       CONSEXP, VPRESH2O, RELHUM,   BCSCAT_AE ) &
+          !$OMP PARALLEL DO                                                  &
+          !$OMP DEFAULT( SHARED                                             )&
+          !$OMP PRIVATE( I,        J,       L,        R,        IRH         )&
+          !$OMP PRIVATE( RW,       QW,      AW,       SSW,      ASYW        )&
+          !$OMP PRIVATE( AW0,      QW0,     SSW0,     ASYW0,    REFF        )&
+          !$OMP PRIVATE( SCALEA,   SCALEQ,  SCALESSA, SCALEASY, FRAC        )&
+          !$OMP PRIVATE( SCALER,   SCALEOD, SCALEVOL, DRYAREA,  TAERVOL     )&
+          !$OMP PRIVATE( TK,       CONSEXP, VPRESH2O, RELHUM,   BCSCAT_AE   )&
 #ifdef RRTMG
-          !$OMP PRIVATE( IR                                               ) &
+          !$OMP PRIVATE( IR                                                 )&
 #endif
           !$OMP PRIVATE( RHOSTRAT, RAER,    SADSTRAT, XSASTRAT            ) &
           !$OMP PRIVATE( VDRY,     VH2O,    S,        g                   ) &
@@ -2445,11 +2453,12 @@ CONTAINS
                "for NSTRATAER greater than 2!"
        END SELECT
 
-       !$OMP PARALLEL DO                    &
-       !$OMP DEFAULT( SHARED )              &
-       !$OMP PRIVATE( I, J, L, RAER, REFF ) &
-       !$OMP PRIVATE( SADSTRAT, XSASTRAT )  &
-       !$OMP SCHEDULE( DYNAMIC )
+       !$OMP PARALLEL DO                                                     &
+       !$OMP DEFAULT( SHARED                                                )&
+       !$OMP PRIVATE( I, J, L, RAER, REFF                                   )&
+       !$OMP PRIVATE( SADSTRAT, XSASTRAT                                    )&
+       !$OMP COLLAPSE( 3                                                    )&
+       !$OMP SCHEDULE( STATIC                                               )
        DO L = 1, State_Grid%NZ
        DO J = 1, State_Grid%NY
        DO I = 1, State_Grid%NX
@@ -2567,14 +2576,9 @@ CONTAINS
     IF ( State_Diag%Archive_AOD .and. ODSWITCH .EQ. 1 ) THEN
 
        ! Loop over aerosol types (dust handled in dust_mod.F90)
-       !$OMP PARALLEL DO                                                     &
-       !$OMP DEFAULT( SHARED                                               ) &
-       !$OMP PRIVATE( I, J, L, N, W, LINTERP, IsWL1, IsWL2, IsWL3, S       ) &
-       !$OMP PRIVATE( BrCDryAOD                                           ) &
-       !$OMP SCHEDULE( DYNAMIC                                             )
-       ! Loop over state-backed hygroscopic aerosols.  In an ordinary
-       ! brown_carbon:false state, inactive bins 6:11 have no HYG
-       ! diagnostic entry even though the optics layout retains them.
+       ! NOTE: Parallelize over grid boxes below instead of over the
+       ! small number of aerosol types, which would leave most threads idle.
+       ! Loop over hygroscopic aerosols
        DO NA = 1, State_Chm%nHygGrth
 
           ! Get ID following ordering of aerosol densities in RD_AOD
@@ -2604,6 +2608,11 @@ CONTAINS
              ENDIF
 
              ! Loop over grid boxes
+             !$OMP PARALLEL DO                                               &
+             !$OMP DEFAULT( SHARED                                          )&
+             !$OMP PRIVATE( I, J, L, S, BrCDryAOD                            )&
+             !$OMP COLLAPSE( 3                                              )&
+             !$OMP SCHEDULE( STATIC                                         )
              DO L = 1, State_Grid%NZ
              DO J = 1, State_Grid%NY
              DO I = 1, State_Grid%NX
@@ -2714,10 +2723,10 @@ CONTAINS
              ENDDO
              ENDDO
              ENDDO
+             !$OMP END PARALLEL DO
 
           ENDDO ! end loop over wavelengths
        ENDDO ! end of loop over hygroscopic aerosols
-       !$OMP END PARALLEL DO
 
     ENDIF
 
@@ -2789,12 +2798,9 @@ CONTAINS
     !------------------------------------
     IF ( State_Diag%Archive_AerSurfAreaHyg .AND. ODSWITCH .EQ. 1) THEN
 
-       !$OMP PARALLEL DO              &
-       !$OMP DEFAULT( SHARED        ) &
-       !$OMP PRIVATE( I, J, L, N, S ) &
-       !$OMP SCHEDULE( DYNAMIC      )
-       ! Loop over state-backed hygroscopic aerosols.  See Init_Aerosol for
-       ! the fixed-layout handling of inactive brown_carbon:false bins.
+       ! Loop over hygroscopic aerosols
+       ! NOTE: Parallelize over grid boxes below instead of over the
+       ! small number of aerosol types, which would leave most threads idle.
        DO NA = 1, State_Chm%nHygGrth
 
           ! Get ID following ordering of aerosol densities in RD_AOD
@@ -2810,6 +2816,11 @@ CONTAINS
           !----------------------------------------------------
           S = State_Diag%Map_AerSurfAreaHyg%id2slot(NA)
           IF ( S > 0 ) THEN
+             !$OMP PARALLEL DO                                               &
+             !$OMP DEFAULT( SHARED                                          )&
+             !$OMP PRIVATE( I, J, L                                         )&
+             !$OMP COLLAPSE( 3                                              )&
+             !$OMP SCHEDULE( STATIC                                         )
              DO L = 1, State_Grid%NZ
              DO J = 1, State_Grid%NY
              DO I = 1, State_Grid%NX
@@ -2818,10 +2829,10 @@ CONTAINS
              ENDDO
              ENDDO
              ENDDO
+             !$OMP END PARALLEL DO
           ENDIF
 
        ENDDO ! end of loop over hygroscopic aerosols
-       !$OMP END PARALLEL DO
 
     ENDIF
 

@@ -51,7 +51,7 @@ program brc_bleaching_test
    if (any(diag%BrCO3ppbv /= 35.0_f4)) error stop 'Scheme 4 local O3 mixing ratio'
    if (any(diag%BrCKBleach(1,:,:) <= diag%BrCKBleach(2,:,:))) error stop 'Scheme 4 pressure-dependent rate'
 
-   ozone_index = 0
+   id_O3 = 0
    call run_scheme(4)
    if (any(diag%BrCKBleach /= expected_rate)) error stop 'Scheme 4 fallback rate'
    if (any(diag%BrCO3ppbv(2,:,:) /= 70.0_f4)) error stop 'Scheme 4 fallback O3 at 0.5 atm'

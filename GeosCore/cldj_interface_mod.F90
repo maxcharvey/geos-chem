@@ -861,7 +861,7 @@ CONTAINS
                         * 1.d3 * BoxHt
 
                    !----------------------------------------------------
-                   ! WTC (N=8, OC records) [dry kg_OM/m3] -> [wet g/m2]
+                   ! Combined white aerosol (bin 8, OC records) [dry kg OM/m3] -> [wet g/m2]
                    !----------------------------------------------------
                    S_rh0 = 3 + NDUST + NRH*(8-1) + 1
                    S_rhx = S_rh0 + RH_ind - 1

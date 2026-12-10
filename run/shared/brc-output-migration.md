@@ -1,5 +1,7 @@
 # White-carbon output migration
 
+See the [BrC implementation guide](brc-implementation.md) for the species, physics and validation cases.
+
 | Legacy output | Replacement | Units |
 | --- | --- | --- |
 | SpeciesConc_WTC, SpeciesRst_WTC, SpeciesBC_WTC, SPC_WTC | Request the corresponding PWTC and SWTC fields separately | mol mol⁻¹ dry air |

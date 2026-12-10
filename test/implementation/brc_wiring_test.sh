@@ -73,7 +73,7 @@ require "CALL VALIDATE_BRC_AEROSOL_MAP(" "${aerosol}"
 require "IF ( Seen(Bins(N)) ) THEN" "${brc_map}"
 require "PURE INTEGER FUNCTION BRC_FASTJX_RH_BIN" "${brc_map}"
 require "brown_carbon has duplicate hygroscopic species" "${aerosol}"
-require "brown_carbon is missing canonical aerosol bin" "${aerosol}"
+require "brown_carbon is missing fixed aerosol bin" "${aerosol}"
 require "DO N = 1, State_Chm%nHygGrth" "${aerosol}"
 require "DO NA = 1, nOpticalHyg" "${aerosol}"
 

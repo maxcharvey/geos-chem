@@ -1017,6 +1017,9 @@ CONTAINS
       IF ( RC /= GC_SUCCESS ) RETURN
    ENDIF
 
+   ! The next chemistry call must allocate scratch for its own grid.
+   FIRST = .TRUE.
+
  END SUBROUTINE Cleanup_BrC
 !EOC
 !------------------------------------------------------------------------------

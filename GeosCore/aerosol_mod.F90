@@ -2728,7 +2728,7 @@ CONTAINS
 
     ENDIF
 
-    IF ( Input_Opt%amIRoot .AND. PRESENT( ODSWITCH ) ) THEN
+    IF ( Input_Opt%amIRoot .AND. Input_Opt%Verbose .AND. PRESENT( ODSWITCH ) ) THEN
        IF ( ODSWITCH == 1 .AND. Input_Opt%NWVSELECT >= 1 ) THEN
           DBG_NA(:) = 0
           DO NA = 1, nOpticalHyg

@@ -67,7 +67,10 @@ Classic qualification covers 350, 440 and 550 nm. Chemistry transfer
 fields are amounts per chemistry step. A time-averaged transfer field
 must be multiplied by the number of sampled chemistry steps to obtain
 the amount transferred over an interval. Family diagnostics combine
-primary and secondary stocks on a carbon-equivalent basis. See the
+primary and secondary stocks on a carbon-equivalent basis. BrCAbsMass
+includes FSOAS, BRCSOA, NPBRCPOA, PBRCPOA and DBRCPOA. BrCTotMass also
+includes PWTC and SWTC. These are mass fields in kg C per grid box.
+The BrC absorption AOD fields measure the optical effect. See the
 [output and restart migration guide](brc-output-migration.md) for
 field names, units and the checkpoint converter.
 

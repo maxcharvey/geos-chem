@@ -288,8 +288,17 @@ CONTAINS
 ! !INTERFACE:
 !
   PURE FUNCTION BRC_REQUIRED_SPECIES_ERROR( Ids ) RESULT( Message )
+!
+! !INPUT PARAMETERS:
+!
     INTEGER, INTENT(IN) :: Ids(4)  ! FSOAS, BRCSOA, PWTC, SWTC, in that order
+!
+! !RETURN VALUE:
+!
     CHARACTER(LEN=255) :: Message
+!EOP
+!------------------------------------------------------------------------------
+!BOC
     CHARACTER(LEN=6), PARAMETER :: Names(4) = &
          (/ 'FSOAS ', 'BRCSOA', 'PWTC  ', 'SWTC  ' /)
     INTEGER :: N
@@ -807,11 +816,9 @@ CONTAINS
    ENDIF
 
    !-----------------------------------------------------------------
-   ! BrC-family carbon-mass diagnostics.  FSOAS is transported as OM, so
-   ! convert it to carbon with OMOC_BBOA before combining it with the
-   ! carbon-mass BrC tracers.  "Abs" follows the RRTMG BRC label:
-   ! absorbing/dark BrC species only, excluding all bleached white carbon.
-   ! "Tot" follows BRCT: absorbing/dark BrC + PWTC + SWTC.
+   ! Express the family stocks in kg of carbon per grid box. Divide the
+   ! secondary organic mass by OMOC_BBOA. Abs includes the unbleached
+   ! primary stocks, FSOAS and BRCSOA. Tot also includes PWTC and SWTC.
    !-----------------------------------------------------------------
    IF ( State_Diag%Archive_BrCAbsMass      .OR. &
         State_Diag%Archive_BrCTotMass      .OR. &

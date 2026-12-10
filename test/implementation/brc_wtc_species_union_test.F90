@@ -51,38 +51,21 @@ PROGRAM WTC_SPECIES_UNION_TEST
  INTEGER :: N,RC
  Opt%AdvectSpc_Name=[CHARACTER(31)::'CO','PWTC','SWTC']
  CALL Unique_Species_Names(Opt,N,RC)
- IF(RC/=0.OR.N/=6) ERROR STOP 'Fullchem diagnostic union'
+ IF(RC/=0.OR.N/=5) ERROR STOP 'Fullchem species union'
  IF(ANY(Species_Names(:3)/=Opt%AdvectSpc_Name)) ERROR STOP 'Advected prefix changed'
- IF(Species_Names(N)/='WTC') ERROR STOP 'Diagnostic total missing'
- IF(KppSpcId(N)/=MISSING_INT.OR.KppVarId(N)/=MISSING_INT.OR.KppFixId(N)/=MISSING_INT) &
-      ERROR STOP 'Diagnostic total registered as chemistry'
+ IF(ANY(Species_Names=='WTC')) ERROR STOP 'Standalone WTC was appended'
  IF(KppSpcId(1)/=1.OR.KppVarId(1)/=1.OR.KppVarId(4)/=2.OR.KppFixId(5)/=1) &
       ERROR STOP 'Existing KPP mapping changed'
  CALL Clear()
  Opt%ITS_A_FULLCHEM_SIM=.false.
  CALL Unique_Species_Names(Opt,N,RC)
- IF(RC/=0.OR.N/=4) ERROR STOP 'Non-KPP diagnostic union'
- IF(Species_Names(N)/='WTC'.OR.ANY(KppSpcId/=MISSING_INT)) ERROR STOP 'Non-KPP total indices'
+ IF(RC/=0.OR.N/=3) ERROR STOP 'Non-KPP species union'
+ IF(ANY(Species_Names/=Opt%AdvectSpc_Name).OR.ANY(KppSpcId/=MISSING_INT)) ERROR STOP 'Non-KPP species or indices changed'
  CALL Clear()
  Opt%LBRC=.false.;Opt%ITS_A_FULLCHEM_SIM=.true.;Opt%N_Advect=1
  Opt%AdvectSpc_Name=[CHARACTER(31)::'CO']
  CALL Unique_Species_Names(Opt,N,RC)
  IF(RC/=0.OR.N/=3.OR.ANY(Species_Names=='WTC')) ERROR STOP 'Ordinary model changed'
  CALL Clear()
- Opt%LBRC=.true.;Opt%N_Advect=4
- Opt%AdvectSpc_Name=[CHARACTER(31)::'CO','PWTC','SWTC','WTC']
- CALL Unique_Species_Names(Opt,N,RC)
- IF(RC==0.OR.ALLOCATED(Species_Names)) ERROR STOP 'Advected WTC accepted'
- Opt%N_Advect=2;Opt%AdvectSpc_Name=[CHARACTER(31)::'CO','SWTC']
- CALL Unique_Species_Names(Opt,N,RC)
- IF(RC==0.OR.ALLOCATED(Species_Names)) ERROR STOP 'Missing PWTC accepted'
- Opt%AdvectSpc_Name=[CHARACTER(31)::'CO','PWTC']
- CALL Unique_Species_Names(Opt,N,RC)
- IF(RC==0.OR.ALLOCATED(Species_Names)) ERROR STOP 'Missing SWTC accepted'
- Opt%N_Advect=3;Opt%AdvectSpc_Name=[CHARACTER(31)::'CO','PWTC','SWTC']
- Spc_Names(3)='WTC'
- CALL Unique_Species_Names(Opt,N,RC)
- IF(RC==0) ERROR STOP 'Chemical WTC accepted'
- CALL Clear()
- WRITE(*,'(a)') 'PASS: actual fullchem/non-KPP species union, ordinary state and invalid WTC configurations'
+ WRITE(*,'(a)') 'PASS: fullchem and non-KPP species unions without standalone WTC'
 END PROGRAM

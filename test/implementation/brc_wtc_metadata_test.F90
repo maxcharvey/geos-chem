@@ -29,25 +29,15 @@ PROGRAM WTC_METADATA_TEST
  IMPLICIT NONE
  TYPE(OptInput) :: Opt
  TYPE(Species) :: Info
- INTEGER :: RC,Mode
+ INTEGER :: RC
  Info=Species();Info%Is_HygroGrowth=.true.
  CALL Validate(Opt,Info,'WTC',RC)
- IF(RC/=0.OR.Info%Is_Gas.OR.Info%Is_Aerosol) ERROR STOP 'Diagnostic metadata rejected or made physical'
- DO Mode=1,8
-    Info=Species();Info%Is_HygroGrowth=.true.
-    SELECT CASE(Mode)
-    CASE(1);Info%Is_Gas=.true.
-    CASE(2);Info%Is_Aerosol=.true.
-    CASE(3);Info%Is_Advected=.true.
-    CASE(4);Info%Is_Kpp=.true.
-    CASE(5);Info%Is_DryDep=.true.
-    CASE(6);Info%Is_WetDep=.true.
-    CASE(7);Info%Is_DryAlt=.true.
-    CASE(8);Info%Is_HygroGrowth=.false.
-    END SELECT
-    CALL Validate(Opt,Info,'WTC',RC)
-    IF(RC==0) ERROR STOP 'Invalid WTC physical metadata accepted'
- ENDDO
+ IF(RC==0) ERROR STOP 'Retired diagnostic-only metadata was accepted'
+ Info=Species();Info%Is_Aerosol=.true.;Info%Is_HygroGrowth=.true.
+ CALL Validate(Opt,Info,'PWTC',RC)
+ IF(RC/=0) ERROR STOP 'Primary white aerosol rejected'
+ CALL Validate(Opt,Info,'SWTC',RC)
+ IF(RC/=0) ERROR STOP 'Secondary white aerosol rejected'
  Info=Species();Info%Is_Gas=.true.
  CALL Validate(Opt,Info,'CO',RC)
  IF(RC/=0) ERROR STOP 'Ordinary gas rejected'
@@ -60,5 +50,5 @@ PROGRAM WTC_METADATA_TEST
  Info=Species();Info%Is_Kpp=.true.
  CALL Validate(Opt,Info,'KPP_FAMILY',RC)
  IF(RC/=0.OR..NOT.Info%Is_Gas) ERROR STOP 'Ordinary KPP fallback changed'
- WRITE(*,'(a)') 'PASS: actual WTC metadata validation and unchanged ordinary gas/aerosol rules'
+ WRITE(*,'(a)') 'PASS: split white aerosol and ordinary gas/aerosol metadata'
 END PROGRAM

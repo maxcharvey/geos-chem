@@ -5,7 +5,7 @@
 !
 ! !MODULE: brc_aerosol_map_mod.F90
 !
-! !DESCRIPTION: Validates the mapping from hygroscopic species to canonical
+! !DESCRIPTION: Validates the mapping from hygroscopic species to fixed
 !  brown-carbon aerosol optical bins, and preserves the dry DBRC slot when
 !  Fast-JX selects an optical-humidity record.
 !

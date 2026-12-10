@@ -133,7 +133,7 @@ MODULE CARBON_MOD
 !
 ! !REVISION HISTORY:
 !  01 Apr 1994 - R. Park - Initial version
-!  21 Jul 2026 - M. Harvey - Gate BrC chemistry on brown_carbon setting
+!  21 Jul 2026 - M. Harvey - Run BrC chemistry only when brown carbon is enabled
 !  See https://github.com/geoschem/geos-chem for complete history
 !EOP
 !------------------------------------------------------------------------------
@@ -577,7 +577,7 @@ CONTAINS
        ENDIF
     ENDIF
 
-    ! Preserve fire provenance during standard hydrophobic-to-hydrophilic aging.
+    ! Keep fire OC separate as it ages from hydrophobic to hydrophilic aerosol.
     IF ( Input_Opt%LBRC .AND. id_FOCPO > 0 .AND. id_FOCPI > 0 ) THEN
        CALL CHEM_FOC( State_Chm, State_Grid, id_FOCPO, id_FOCPI, RC )
        IF ( RC /= GC_SUCCESS ) RETURN

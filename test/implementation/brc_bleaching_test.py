@@ -17,7 +17,7 @@ INTERFACES = """module actual_bleaching
 use iso_fortran_env, only: fp=>real64, f4=>real32
 implicit none
 integer, parameter :: nx=2, ny=1, nz=3, GC_SUCCESS=0
-integer :: ozone_index=3
+integer :: id_O3=3
 type OptInput
    integer :: BrC_Bleach_Scheme
 end type
@@ -46,11 +46,6 @@ real(fp) :: FSOAS_CONV(nx,ny,nz), BRCSOA_CONV(nx,ny,nz), NPBRC_CONV(nx,ny,nz)
 """
 HELPERS = """
 contains
-integer function Ind_(name)
-   character(*), intent(in) :: name
-   Ind_=0
-   if (name == 'O3') Ind_=ozone_index
-end function
 integer function GET_TS_CHEM()
    GET_TS_CHEM=1200
 end function

@@ -73,7 +73,7 @@ require "CALL VALIDATE_BRC_AEROSOL_MAP(" "${aerosol}"
 require "IF ( Seen(Bins(N)) ) THEN" "${brc_map}"
 require "PURE INTEGER FUNCTION BRC_FASTJX_RH_BIN" "${brc_map}"
 require "brown_carbon has duplicate hygroscopic species" "${aerosol}"
-require "brown_carbon is missing canonical aerosol bin" "${aerosol}"
+require "brown_carbon is missing fixed aerosol bin" "${aerosol}"
 require "DO N = 1, State_Chm%nHygGrth" "${aerosol}"
 require "DO NA = 1, nOpticalHyg" "${aerosol}"
 
@@ -102,15 +102,14 @@ require "BRC_DRY_AOD_AT_WAVELENGTH = 0.0D0" "${brc_optics}"
 # dry DBRC carrier to IR=1 before it reaches that solver.
 fjx_interface="${geos_root}/GeosCore/fjx_interface_mod.F90"
 require "USE BRC_AEROSOL_MAP_MOD, ONLY : BRC_FASTJX_RH_BIN" "${fjx_interface}"
-require "IR_OPT = BRC_FASTJX_RH_BIN( N, IRHARR(NLON,NLAT,L) )" "${fjx_interface}"
-require "IOPT,    IR_OPT, J" "${fjx_interface}"
+require "IOPT = ( (N-1) * NRH ) + BRC_FASTJX_RH_BIN( N, IRHARR(NLON,NLAT,L) )" "${fjx_interface}"
 
 # The family mass diagnostics are consistently carbon mass: FSOAS is OM and
 # must be converted before aggregation; flux diagnostics retain their own
 # stoichiometric units.
 brc="${geos_root}/GeosCore/brc_mod.F90"
 state_diag="${geos_root}/Headers/state_diag_mod.F90"
-require "USE BRC_Species_Mod, ONLY : BRC_REQUIRED_SPECIES_ERROR" "${brc}"
+require "PURE FUNCTION BRC_REQUIRED_SPECIES_ERROR" "${brc}"
 require "(/ id_FSOAS, id_BRCSOA, id_PWTC, id_SWTC /) )" "${brc}"
 require "IF ( LEN_TRIM( ErrMsg ) > 0 ) THEN" "${brc}"
 forbid "IF ( id_FSOAS  <= 0 ) RETURN" "${brc}"

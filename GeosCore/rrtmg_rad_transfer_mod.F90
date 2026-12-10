@@ -2535,7 +2535,7 @@ CONTAINS
           Input_Opt%LSpecRadMenu(18) = 1
        CASE( 'NPBR' )
           Input_Opt%LSpecRadMenu(19) = 1
-       CASE( 'WTC' )
+       CASE( 'WHTC' )
           Input_Opt%LSpecRadMenu(20) = 1
        CASE( 'FSOA' )
           Input_Opt%LSpecRadMenu(21) = 1

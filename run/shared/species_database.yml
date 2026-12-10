@@ -5098,7 +5098,7 @@ BRCSOA:
   Is_WetDep: true
   Is_HygroGrowth: true
   Density: 1300.0
-  MW_g: 12.01
+  MW_g: 150
   DD_DvzAerSnow: 0.03
   DD_F0: 0.0
   DD_Hstar: 0.0
@@ -5107,26 +5107,6 @@ BRCSOA:
   WD_RainoutEff: [1.0, 0.0, 1.0]
   WD_RainoutEff_Luo: [0.4, 0.0, 0.8]
   Background_VV: 1.0e-18
-WTC:
-  Formula: CO
-  FullName: Derived total white carbon PWTC plus SWTC; no independent physical stock
-  Is_Gas: false
-  Is_Aerosol: false
-  Is_Advected: false
-  Is_DryDep: false
-  Is_WetDep: false
-  # Registration only: physical bin-8 mass comes from PWTC+SWTC.
-  Is_HygroGrowth: true
-  Density: 1300.0
-  MW_g: 12.01
-  DD_DvzAerSnow: 0.03
-  DD_F0: 0.0
-  DD_Hstar: 0.0
-  WD_AerScavEff: 0.8
-  WD_KcScaleFac: [1.0, 0.5, 1.0]
-  WD_RainoutEff: [1.0, 0.0, 1.0]
-  WD_RainoutEff_Luo: [0.4, 0.0, 0.8]
-  Background_VV: 0.0
 PWTC:
   Formula: CO
   FullName: White carbon formed from photobleaching of NPBRCPOA
@@ -5134,7 +5114,7 @@ PWTC:
   Is_Advected: true
   Is_DryDep: true
   Is_WetDep: true
-  # Growth/optics use the aggregate WTC bin; do not register a duplicate bin.
+  # Growth/optics use the shared white-carbon bin; do not register a duplicate bin.
   Is_HygroGrowth: false
   Density: 1300.0
   MW_g: 12.01
@@ -5153,10 +5133,10 @@ SWTC:
   Is_Advected: true
   Is_DryDep: true
   Is_WetDep: true
-  # Growth/optics use the aggregate WTC bin; do not register a duplicate bin.
+  # Growth/optics use the shared white-carbon bin; do not register a duplicate bin.
   Is_HygroGrowth: false
   Density: 1300.0
-  MW_g: 12.01
+  MW_g: 150
   DD_DvzAerSnow: 0.03
   DD_F0: 0.0
   DD_Hstar: 0.0

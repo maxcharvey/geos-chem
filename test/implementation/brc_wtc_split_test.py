@@ -20,19 +20,16 @@ class SplitContractTest(unittest.TestCase):
     def test_species_physics_and_zero_provenance_backgrounds(self):
         db = blocks()
         # Is_HygroGrowth is deliberately a single aggregate-bin registration.
-        metadata = {'FullName', 'Is_HygroGrowth', 'Background_VV'}
+        metadata = {'FullName', 'Is_HygroGrowth', 'Background_VV', 'MW_g'}
         reference = {k: v for k, v in db['PWTC'].items() if k not in metadata}
         for name in ('PWTC', 'SWTC'):
             self.assertEqual({k: v for k, v in db[name].items() if k not in metadata}, reference)
             self.assertEqual(db[name]['Is_HygroGrowth'], 'false')
             self.assertEqual(float(db[name]['Background_VV']), 0.0)
-        self.assertEqual(db['WTC']['Is_HygroGrowth'], 'true')
-        for key in ('Density','MW_g'):
-            self.assertEqual(db['WTC'][key], db['PWTC'][key])
-            self.assertEqual(db['WTC'][key], db['SWTC'][key])
-        for key in ('Is_Gas', 'Is_Aerosol', 'Is_Advected', 'Is_DryDep', 'Is_WetDep'):
-            self.assertEqual(db['WTC'][key], 'false')
-        self.assertEqual(float(db['WTC']['Background_VV']), 0.0)
+        self.assertNotIn('WTC', db)
+        self.assertEqual(float(db['PWTC']['MW_g']), 12.01)
+        self.assertEqual(float(db['SWTC']['MW_g']), 150.0)
+        self.assertEqual(float(db['BRCSOA']['MW_g']), 150.0)
 
     def test_templates_register_both_tracers(self):
         for simulation in ('fullchem', 'aerosol'):
@@ -43,16 +40,6 @@ class SplitContractTest(unittest.TestCase):
             text = (ROOT / f'run/GCClassic/HISTORY.rc.templates/HISTORY.rc.{simulation}').read_text()
             for name in ('BrCWhiteMass', 'BrCPriMass', 'BrCSecMass'):
                 self.assertIn("'" + name, text)
-
-    def test_total_is_registered_without_transport(self):
-        for simulation in ('fullchem','aerosol'):
-            text = (ROOT / f'run/GCClassic/geoschem_config.yml.templates/geoschem_config.yml.{simulation}').read_text()
-            self.assertNotRegex(text, re.compile(r'^      - WTC(?:\s|$)', re.M))
-        reader = (ROOT / 'Headers/species_database_mod.F90').read_text()
-        self.assertIn("Species_Names = [CHARACTER(LEN=31) :: Species_Names, 'WTC']", reader)
-        for key in ('KppSpcId','KppVarId','KppFixId'):
-            self.assertIn(f'{key} = [{key}, MISSING_INT]', reader)
-        self.assertIn("ANY(Input_Opt%AdvectSpc_Name == 'WTC')", reader)
 
     def test_diagnostic_lifecycle(self):
         text = (ROOT / 'Headers/state_diag_mod.F90').read_text()
@@ -66,8 +53,9 @@ class SplitContractTest(unittest.TestCase):
 
     def test_optics_aggregate_and_pm_origin(self):
         text = (ROOT / 'GeosCore/aerosol_mod.F90').read_text()
-        self.assertIn('State_Chm%AerMass%PWTCPI(I,J,L) + State_Chm%AerMass%SWTCPI(I,J,L)', text)
-        self.assertRegex(text, r'WAERSL\(I,J,L,8\) = &\s+State_Chm%AerMass%PWTCPI')
+        bin8 = text.split('State_Chm%AerMass%WAERSL(I,J,L,8) =', 1)[1].split('! FSOAS', 1)[0]
+        self.assertIn('%PWTCPI(', bin8)
+        self.assertIn('%SWTCPI(', bin8)
         primary = text.split('       ! PM2.5 OC\n')[1].split('       ! PM2.5 dust')[0]
         secondary = text.split('       ! PM2.5 SOA\n')[1].split('       ! PM2.5 nitrate')[0]
         self.assertIn('%PWTCPI(', primary)
@@ -101,39 +89,13 @@ class SplitContractTest(unittest.TestCase):
         total_pm = rrtmg.split('       CASE( 15 )')[1].split('       CASE( 16 )')[0]
         self.assertIn('DO II = 1, State_Chm%Phot%NASPECRAD', total_pm)
 
-    def test_sampling_paths_and_nonphysical_total(self):
-        for relative, patterns in {
-            'GeosCore/diagnostics_mod.F90': ('State_Diag%SpeciesConcVV', 'State_Diag%SpeciesBC', 'State_Diag%SpeciesRst', 'State_Diag%SpeciesConcMND'),
-            'History/history_mod.F90': ('State_Diag%SpeciesBC',),
-            'GeosCore/fullchem_mod.F90': ('State_Diag%ConcBeforeChem', 'State_Diag%ConcAfterChem'),
-        }.items():
-            text = (ROOT / relative).read_text()
-            for pattern in patterns:
-                self.assertRegex(text, 'CALL BRC_Copy_Species_Output\\(State_Chm, N, ' + re.escape(pattern))
-        text = (ROOT / 'GeosCore/planeflight_mod.F90').read_text()
-        self.assertEqual(text.count('VARI(V) = BRC_Species_Output_Cell(State_Chm, N, I, J, L, WtcOutput)'), 2)
-        aerosol = (ROOT / 'GeosCore/aerosol_mod.F90').read_text()
-        self.assertNotIn('Spc(id_BRC_WTC)%Conc', aerosol)
-        brc = (ROOT / 'GeosCore/brc_mod.F90').read_text()
-        self.assertNotIn('State_Chm%Species(id_WTC)%Conc', brc)
-        self.assertNotIn('State_Chm%Species(id_WTC )%Conc', brc)
-
-    def test_restart_and_conditional_boundary_contract(self):
+    def test_restart_and_boundary_contract(self):
         text = (ROOT / 'GeosCore/hco_utilities_gc_mod.F90').read_text()
-        a = text.index('Msg = BRC_WTC_Missing_Restart_Error')
-        self.assertLess(a, text.index('! Check if species data is in file', a))
-        self.assertIn('BRC_WTC_Total_Matches', text)
-        self.assertIn('Spc(WtcOutput%Total)%Conc = 0.0_fp', text)
-        meta = (ROOT / 'Headers/state_diag_mod.F90').read_text()
-        self.assertIn("CASE( 'ADVWTC' )", meta)
-        self.assertIn("IF ( Ind_('WTC') > State_Chm%nAdvect ) numTags = numTags + 1", meta)
-        self.assertIn("IF ( N > State_Chm%nAdvect ) D = Ind_('WTC')", meta)
-        bc = meta.split("diagID  = 'SpeciesBC'", 1)[1].split('IF ( RC /= GC_SUCCESS )',1)[0]
-        self.assertIn("diagFlag       = 'S'", bc)
-        for sim in ('fullchem','aerosol','carbon'):
+        self.assertIn('legacy WTC cannot be partitioned', text)
+        for sim in ('fullchem', 'aerosol', 'carbon'):
             history = (ROOT / f'run/GCClassic/HISTORY.rc.templates/HISTORY.rc.{sim}').read_text()
-            self.assertIn('SpeciesBC_?ADVWTC?', history)
-            self.assertNotIn("'SpeciesBC_WTC", history)
+            self.assertIn('SpeciesBC_?ADV?', history)
+            self.assertNotIn('SpeciesBC_WTC', history)
 
     def test_no_legacy_receiver(self):
         text = (ROOT / 'GeosCore/brc_mod.F90').read_text()

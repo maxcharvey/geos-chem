@@ -568,7 +568,7 @@ CONTAINS
 !    Step 2c: PBRCPOA persists as emitted primary BrC-POA
 !    Step 3: SWTC receives BRCSOA mass; PWTC receives NPBRCPOA mass
 !
-!  FSOAS, BRCSOA, WTC, PWTC and SWTC are required. FSOAP and
+!  FSOAS, BRCSOA, PWTC and SWTC are required. FSOAP and
 !  NPBRCPOA are optional: absent pathways are skipped. PBRCPOA and DBRCPOA
 !  are optional passive species here. The online aerosol mapping can impose
 !  additional species requirements independently of this chemistry guard.
@@ -616,7 +616,7 @@ CONTAINS
 ! !LOCAL VARIABLES:
 !
    INTEGER            :: I, J, L
-   INTEGER            :: id_FSOAP, id_FSOAS, id_BRCSOA, id_WTC, id_PWTC, id_SWTC
+   INTEGER            :: id_FSOAP, id_FSOAS, id_BRCSOA, id_PWTC, id_SWTC
    INTEGER            :: id_NPBRCPOA, id_DBRCPOA, id_PBRCPOA
    LOGICAL            :: DebugBrC
    REAL(fp)           :: Flux_FSOAP
@@ -636,12 +636,11 @@ CONTAINS
 
    !-----------------------------------------------------------------
    ! Look up species IDs - reject missing required chemistry species
-   ! FSOAP and NPBRCPOA are optional; FSOAS, BRCSOA, WTC, PWTC, SWTC are required
+   ! FSOAP and NPBRCPOA are optional; FSOAS, BRCSOA, PWTC, SWTC are required
    !-----------------------------------------------------------------
    id_FSOAP    = Ind_('FSOAP'   )
    id_FSOAS    = Ind_('FSOAS'   )
    id_BRCSOA   = Ind_('BRCSOA'  )
-   id_WTC      = Ind_('WTC'     ) ! Derived output identity only
    id_PWTC     = Ind_('PWTC'    )
    id_SWTC     = Ind_('SWTC'    )
    id_NPBRCPOA = Ind_('NPBRCPOA')
@@ -650,7 +649,7 @@ CONTAINS
 
    ! Fail before allocating arrays or advancing any BrC chemistry.
    ErrMsg = BRC_REQUIRED_SPECIES_ERROR( &
-      (/ id_FSOAS, id_BRCSOA, id_WTC, id_PWTC, id_SWTC /) )
+      (/ id_FSOAS, id_BRCSOA, id_PWTC, id_SWTC /) )
    IF ( LEN_TRIM( ErrMsg ) > 0 ) THEN
       CALL GC_Error( ErrMsg, RC, ThisLoc )
       RETURN
@@ -803,7 +802,7 @@ CONTAINS
       DO J = 1, State_Grid%NY
       DO I = 1, State_Grid%NX
 
-         AbsMass = State_Chm%Species(id_BRCSOA)%Conc(I,J,L)             &
+         AbsMass = State_Chm%Species(id_BRCSOA)%Conc(I,J,L) / OMOC_BBOA             &
                  + State_Chm%Species(id_FSOAS )%Conc(I,J,L) / OMOC_BBOA
 
          IF ( id_NPBRCPOA > 0 ) THEN
@@ -819,10 +818,10 @@ CONTAINS
          ENDIF
 
          WhiteMass = State_Chm%Species(id_PWTC)%Conc(I,J,L) &
-                   + State_Chm%Species(id_SWTC)%Conc(I,J,L)
+                   + State_Chm%Species(id_SWTC)%Conc(I,J,L) / OMOC_BBOA
          SecMass = State_Chm%Species(id_FSOAS)%Conc(I,J,L) / OMOC_BBOA &
-                 + State_Chm%Species(id_BRCSOA)%Conc(I,J,L) &
-                 + State_Chm%Species(id_SWTC)%Conc(I,J,L)
+                 + State_Chm%Species(id_BRCSOA)%Conc(I,J,L) / OMOC_BBOA &
+                 + State_Chm%Species(id_SWTC)%Conc(I,J,L) / OMOC_BBOA
          PriMass = State_Chm%Species(id_PWTC)%Conc(I,J,L)
          IF ( id_NPBRCPOA > 0 ) &
             PriMass = PriMass + State_Chm%Species(id_NPBRCPOA)%Conc(I,J,L)
@@ -871,12 +870,12 @@ CONTAINS
       Sum_BRCSOA = SUM( State_Chm%Species(id_BRCSOA)%Conc )
       ! WTC retains its archived meaning: derived total white carbon.
       Sum_WTC = SUM( State_Chm%Species(id_PWTC)%Conc ) &
-              + SUM( State_Chm%Species(id_SWTC)%Conc )
+              + SUM( State_Chm%Species(id_SWTC)%Conc ) / OMOC_BBOA
       WRITE( 6, '(a,7(1x,a,es12.4))' )                                     &
          'BRC_DEBUG ChemBrC kg:',                                           &
          'FSOAP=',    Sum_FSOAP,    'FSOAS=',   Sum_FSOAS,                 &
          'BRCSOA=',   Sum_BRCSOA,   'NPBRC=',   Sum_NPBRCPOA,              &
-         'WTC=',      Sum_WTC,      'DBRC=',    Sum_DBRCPOA,               &
+         'White kg C eq=', Sum_WTC,      'DBRC=',    Sum_DBRCPOA,               &
          'PBRC=',     Sum_PBRCPOA
    ENDIF
 
@@ -1262,8 +1261,8 @@ CONTAINS
                          * KFSOAS / ( KFSOAS + FREQ )
 
       ! Store diagnostic: FSOAS->BRCSOA flux [kg/timestep]
-      IF ( State_Diag%Archive_BrCFluxFSOAS2BRC ) THEN
-         State_Diag%BrCFluxFSOAS2BRC(I,J,L) = FSOAS_CONV(I,J,L)
+      IF ( State_Diag%Archive_BrCFluxFSOAS2BRCSOA ) THEN
+         State_Diag%BrCFluxFSOAS2BRCSOA(I,J,L) = FSOAS_CONV(I,J,L)
       ENDIF
 
       ! Store new concentration back into species array
@@ -1518,10 +1517,8 @@ CONTAINS
       !==============================================================
       ! 1) Add newly formed BRCSOA from FSOAS (darkening step)
       !==============================================================
-      ! Convert FSOAS from OM mass to carbon mass.  BRCSOA aerosol mass
-      ! later uses the model's oxidized OC OM:OC, representing additional
-      ! oxygenated mass gained during darkening/aging.
-      CCV = FSOAS_CONV(I,J,L) / OMOC_BBOA
+      ! FSOAS and BRCSOA both carry organic matter [kg per box].
+      CCV = FSOAS_CONV(I,J,L)
 
       ! BRCSOA mass available to bleach this timestep [kg]
       TC0 = TC(I,J,L) + CCV
@@ -1534,7 +1531,7 @@ CONTAINS
       FREQ = 0e+0_fp
 
       IF ( KBRCSOA_LOCAL + FREQ > 0.0_fp ) THEN
-         ! Remaining BRCSOA after bleaching [kgC]. No timestep floor is
+         ! Remaining BRCSOA after bleaching [kg OM]. No timestep floor is
          ! applied; persistent primary BrC is represented by PBRCPOA.
          RKT  = ( KBRCSOA_LOCAL + FREQ ) * DTCHEM
          CNEW = TC0 * EXP( -RKT )
@@ -1552,8 +1549,8 @@ CONTAINS
       ENDIF
 
       ! Store diagnostic: BRCSOA->WTC flux [kg/timestep]
-      IF ( State_Diag%Archive_BrCFluxBRC2WTC ) THEN
-         State_Diag%BrCFluxBRC2WTC(I,J,L) = BRCSOA_CONV(I,J,L)
+      IF ( State_Diag%Archive_BrCFluxBRCSOA2SWTC ) THEN
+         State_Diag%BrCFluxBRCSOA2SWTC(I,J,L) = BRCSOA_CONV(I,J,L)
       ENDIF
 
       ! Store updated BRCSOA back into species array [kg]
@@ -1788,8 +1785,8 @@ CONTAINS
       ENDIF
 
       ! Store diagnostic: NPBRCPOA->WTC flux [kg/timestep]
-      IF ( State_Diag%Archive_BrCFluxNPBRC2WTC ) THEN
-         State_Diag%BrCFluxNPBRC2WTC(I,J,L) = NPBRC_CONV(I,J,L)
+      IF ( State_Diag%Archive_BrCFluxNPBRCPOA2PWTC ) THEN
+         State_Diag%BrCFluxNPBRCPOA2PWTC(I,J,L) = NPBRC_CONV(I,J,L)
       ENDIF
 
       ! Store updated NPBRCPOA back into species array [kg]

@@ -67,7 +67,7 @@ contains
       opt%BrC_Bleach_Scheme = scheme
       chm%Species(1)%Conc = 10.0_fp
       chm%Species(2)%Conc = 10.0_fp
-      FSOAS_CONV = 5.0_fp * OMOC_BBOA
+      FSOAS_CONV = 5.0_fp ! kg OM darkened this step
 
       call CHEM_BRCSOA(opt,chm,diag,grid,met,1,rc)
       if (rc /= GC_SUCCESS) error stop 'BRCSOA chemistry'

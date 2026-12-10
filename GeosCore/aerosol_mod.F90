@@ -41,8 +41,6 @@ MODULE AEROSOL_MOD
   ! Logical flags
   LOGICAL,  PUBLIC  :: IS_OCPI
   LOGICAL,  PUBLIC  :: IS_OCPO
-  LOGICAL,  PUBLIC  :: IS_FFOCPI
-  LOGICAL,  PUBLIC  :: IS_FFOCPO
   LOGICAL,  PUBLIC  :: IS_BC
   LOGICAL,  PUBLIC  :: IS_SO4
   LOGICAL,  PUBLIC  :: IS_HMS
@@ -78,7 +76,7 @@ MODULE AEROSOL_MOD
 !
 ! !REVISION HISTORY:
 !  20 Jul 2004 - R. Yantosca - Initial version
-!  21 Jul 2026 - M. Harvey - Gate BrC optical inputs on brown_carbon setting
+!  21 Jul 2026 - M. Harvey - Use BrC optics only when brown carbon is enabled
 !  22 Jul 2026 - M. Harvey - Safeguard ordinary brown_carbon:false map
 !  22 Jul 2026 - M. Harvey - Validate enabled BrC aerosol-bin mapping
 !  23 Jul 2026 - M. Harvey - Use executable BrC map validator
@@ -559,7 +557,7 @@ CONTAINS
           ! Each BrC species has its own AerMass field and WAERSL bin:
           !   BRCPI  -> WAERSL(6)  (BRCSOA, N=6)
           !   NPBRC  -> WAERSL(7)  (NPBRCPOA, N=7)
-          !   WTCPI  -> WAERSL(8)  (PWTC+SWTC derived total, N=8)
+          !   PWTC and SWTC -> shared optical bin 8
           !   FSOAS  -> WAERSL(9)  (FSOAS, N=9)
           !   PBRC   -> WAERSL(10) (PBRCPOA, N=10)
           !   BRCPO  -> DAERSL(3), add-on to N=11 (DBRCPOA)
@@ -634,7 +632,7 @@ CONTAINS
 
           ENDIF ! LBRC
 
-          IF ( Input_Opt%LBRC .AND. IS_FFOCPI ) THEN
+          IF ( Input_Opt%LBRC .AND. (id_FFOCPI > 0) ) THEN
              State_Chm%AerMass%OCPI(I,J,L) =                       &
                 State_Chm%AerMass%OCPI(I,J,L)                      &
                 + Spc(id_FFOCPI)%Conc(I,J,L)                       &
@@ -642,7 +640,7 @@ CONTAINS
                 / AIRVOL(I,J,L)
           ENDIF
 
-          IF ( Input_Opt%LBRC .AND. IS_FFOCPO ) THEN
+          IF ( Input_Opt%LBRC .AND. (id_FFOCPO > 0) ) THEN
              State_Chm%AerMass%OCPO(I,J,L) =                       &
                 State_Chm%AerMass%OCPO(I,J,L)                      &
                 + Spc(id_FFOCPO)%Conc(I,J,L)                       &
@@ -1009,7 +1007,7 @@ CONTAINS
 
        ! BrC is fine organic aerosol in both simple- and complex-SOA runs.
        ! Total PM includes all white carbon once. PM25oc/PM25soa below
-       ! classify PWTC/SWTC separately; WTC is only the derived total.
+       ! classify PWTC and SWTC separately by origin.
        ! DBRCPOA is a dry carrier, so do not apply hygroscopic OM growth.
        IF ( Input_Opt%LBRC ) THEN
           State_Chm%AerMass%PM25(I,J,L) = State_Chm%AerMass%PM25(I,J,L)      &
@@ -1572,7 +1570,7 @@ CONTAINS
              ! NPBRCPOA (N=7) [kg_OM/m3]
              State_Chm%AerMass%WAERSL(I,J,L,7) = State_Chm%AerMass%NPBRC(I,J,L)
 
-             ! WTC (N=8) [kg_OM/m3]
+             ! Combined white aerosol (bin 8) [kg OM/m3]
              State_Chm%AerMass%WAERSL(I,J,L,8) = (State_Chm%AerMass%PWTCPI(I,J,L) + &
                   State_Chm%AerMass%SWTCPI(I,J,L))
 
@@ -2171,7 +2169,7 @@ CONTAINS
                 ! while making DBRCPOA available to RRTMG.
                 !
                 ! NOTE: IsWL1/2/3 are not set in this loop (only in the AODHyg
-                ! loop below), so gate on the current LUT wavelength index IWV
+                ! loop below), so use the current table wavelength index IWV
                 ! matching the requested AOD wavelength IWVSELECT(1,W) instead.
                 ! IWVSELECT is always dimensioned (2,3); unconfigured columns
                 ! are 0 and never equal IWV (>=1). (M. Harvey, Jun 2026)
@@ -3018,8 +3016,6 @@ CONTAINS
        ! Define logical flags
        IS_OCPI       = ( id_OCPI     > 0                                    )
        IS_OCPO       = ( id_OCPO     > 0                                    )
-       IS_FFOCPI     = ( id_FFOCPI   > 0                                    )
-       IS_FFOCPO     = ( id_FFOCPO   > 0                                    )
        IS_BC         = ( id_BCPI     > 0 .and. id_BCPO    > 0               )
        IS_SO4        = ( id_SO4      > 0                                    )
        IS_HMS        = ( id_HMS      > 0                                    )
@@ -3058,7 +3054,7 @@ CONTAINS
           RETURN
        ENDIF
 
-       ! Map all active species entries.  Canonical fallback slots above
+       ! Map all active species entries.  Fixed fallback slots above
        ! remain in place only for inactive BrC bins in the ordinary state.
        DO N = 1, State_Chm%nHygGrth
 
@@ -3104,7 +3100,7 @@ CONTAINS
 
        ENDDO
 
-       ! Reject duplicate and missing canonical optical bins when BrC is
+       ! Reject duplicate and missing fixed optical bins when BrC is
        ! enabled.  The state species may be in any order.
        IF ( Input_Opt%LBRC ) THEN
           Map_NRHAER(nOpticalHyg) = 8
@@ -3117,7 +3113,7 @@ CONTAINS
              SpcInfo => State_Chm%SpcData(SpcID)%Info
              WRITE( ErrMsg, '(a,a,a,i0,a)' )                            &
                 'brown_carbon has duplicate hygroscopic species "',    &
-                TRIM(SpcInfo%Name), '" for canonical aerosol bin ',     &
+                TRIM(SpcInfo%Name), '" for fixed aerosol bin ',     &
                 Map_NRHAER(DuplicateEntry), '!'
              CALL GC_ERROR( ErrMsg, RC,                                 &
                             'Init_Aerosol in aerosol_mod.F90' )
@@ -3127,7 +3123,7 @@ CONTAINS
 
           IF ( MissingBin > 0 ) THEN
              WRITE( ErrMsg, '(a,i0,a)' )                                &
-                'brown_carbon is missing canonical aerosol bin ',       &
+                'brown_carbon is missing fixed aerosol bin ',       &
                 MissingBin, '!'
              CALL GC_ERROR( ErrMsg, RC,                                 &
                             'Init_Aerosol in aerosol_mod.F90' )

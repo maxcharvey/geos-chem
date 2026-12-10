@@ -100,7 +100,11 @@ MODULE BRC_MOD
   REAL(fp), ALLOCATABLE :: BRCSOA_CONV(:,:,:)
   REAL(fp), ALLOCATABLE :: NPBRC_CONV(:,:,:)
 
-  ! First-call flag for lazy initialisation
+  ! The registry is fixed for the lifetime of the chemistry state.
+  INTEGER :: id_FSOAP, id_FSOAS, id_BRCSOA, id_PWTC, id_SWTC
+  INTEGER :: id_NPBRCPOA, id_DBRCPOA, id_PBRCPOA, id_O3
+
+  ! The first chemistry call checks the registry and allocates scratch.
   LOGICAL, SAVE :: FIRST = .TRUE.
 
   !=========================================================================
@@ -273,6 +277,30 @@ MODULE BRC_MOD
   ! Maximum box-top height [m AGL] for scheme 2 bleaching
   REAL(fp), PARAMETER :: ALT_THRESH = 1000.0_fp
 CONTAINS
+!EOC
+!------------------------------------------------------------------------------
+!BOP
+!
+! !IROUTINE: brc_required_species_error
+!
+! !DESCRIPTION: List the absent species that the enabled BrC chemistry needs.
+!
+! !INTERFACE:
+!
+  PURE FUNCTION BRC_REQUIRED_SPECIES_ERROR( Ids ) RESULT( Message )
+    INTEGER, INTENT(IN) :: Ids(4)  ! FSOAS, BRCSOA, PWTC, SWTC, in that order
+    CHARACTER(LEN=255) :: Message
+    CHARACTER(LEN=6), PARAMETER :: Names(4) = &
+         (/ 'FSOAS ', 'BRCSOA', 'PWTC  ', 'SWTC  ' /)
+    INTEGER :: N
+
+    Message = ''
+    IF ( ALL( Ids > 0 ) ) RETURN
+    Message = 'brown_carbon: true requires'
+    DO N = 1, SIZE( Ids )
+       IF ( Ids(N) <= 0 ) Message = TRIM(Message)//' '//TRIM(Names(N))
+    ENDDO
+  END FUNCTION BRC_REQUIRED_SPECIES_ERROR
 !EOC
 !------------------------------------------------------------------------------
 !                  GEOS-Chem Global Chemical Transport Model                  !
@@ -460,13 +488,17 @@ CONTAINS
 !\\
 ! !INTERFACE:
 !
- FUNCTION CALC_TAU_BRC( T, AW, P_O3 ) RESULT( TAU )
+ FUNCTION CALC_TAU_BRC( T, AW, P_O3, ETA_OUT ) RESULT( TAU )
 !
 ! !INPUT PARAMETERS:
 !
    REAL(fp), INTENT(IN) :: T     ! Temperature [K]
    REAL(fp), INTENT(IN) :: AW    ! Water activity [0-1] (= RH/100)
    REAL(fp), INTENT(IN) :: P_O3  ! Local O3 partial pressure [atm]
+!
+! !OUTPUT PARAMETERS:
+!
+   REAL(fp), INTENT(OUT), OPTIONAL :: ETA_OUT  ! BBOA viscosity [Pa s]
 !
 ! !RETURN VALUE:
 !
@@ -488,6 +520,7 @@ CONTAINS
    ! Step 1: Compute BBOA viscosity and water viscosity at local T
    !=================================================================
    ETA_BBOA = VISC_BBOA_FUNC( T, AW )
+   IF ( PRESENT( ETA_OUT ) ) ETA_OUT = ETA_BBOA
    ETA_W    = VISC_WATER_FUNC( T )
 
    !=================================================================
@@ -582,7 +615,6 @@ CONTAINS
 ! !USES:
 !
    USE ErrCode_Mod
-   USE BRC_Species_Mod, ONLY : BRC_REQUIRED_SPECIES_ERROR
    USE ERROR_MOD,      ONLY : DEBUG_MSG
    USE Input_Opt_Mod,  ONLY : OptInput
    USE State_Chm_Mod,  ONLY : ChmState
@@ -616,8 +648,6 @@ CONTAINS
 ! !LOCAL VARIABLES:
 !
    INTEGER            :: I, J, L
-   INTEGER            :: id_FSOAP, id_FSOAS, id_BRCSOA, id_PWTC, id_SWTC
-   INTEGER            :: id_NPBRCPOA, id_DBRCPOA, id_PBRCPOA
    LOGICAL            :: DebugBrC
    REAL(fp)           :: Flux_FSOAP
    REAL(fp)           :: Sum_FSOAP, Sum_FSOAS, Sum_BRCSOA
@@ -635,30 +665,27 @@ CONTAINS
    ThisLoc = ' -> at ChemBrC (in module GeosCore/brc_mod.F90)'
 
    !-----------------------------------------------------------------
-   ! Look up species IDs - reject missing required chemistry species
-   ! FSOAP and NPBRCPOA are optional; FSOAS, BRCSOA, PWTC, SWTC are required
-   !-----------------------------------------------------------------
-   id_FSOAP    = Ind_('FSOAP'   )
-   id_FSOAS    = Ind_('FSOAS'   )
-   id_BRCSOA   = Ind_('BRCSOA'  )
-   id_PWTC     = Ind_('PWTC'    )
-   id_SWTC     = Ind_('SWTC'    )
-   id_NPBRCPOA = Ind_('NPBRCPOA')
-   id_DBRCPOA  = Ind_('DBRCPOA' )
-   id_PBRCPOA  = Ind_('PBRCPOA' )
-
-   ! Fail before allocating arrays or advancing any BrC chemistry.
-   ErrMsg = BRC_REQUIRED_SPECIES_ERROR( &
-      (/ id_FSOAS, id_BRCSOA, id_PWTC, id_SWTC /) )
-   IF ( LEN_TRIM( ErrMsg ) > 0 ) THEN
-      CALL GC_Error( ErrMsg, RC, ThisLoc )
-      RETURN
-   ENDIF
-
-   !-----------------------------------------------------------------
-   ! Lazy initialisation of conversion arrays on first call
+   ! Resolve species and validate required IDs before allocating scratch.
    !-----------------------------------------------------------------
    IF ( FIRST ) THEN
+      id_FSOAP    = Ind_('FSOAP'   )
+      id_FSOAS    = Ind_('FSOAS'   )
+      id_BRCSOA   = Ind_('BRCSOA'  )
+      id_PWTC     = Ind_('PWTC'    )
+      id_SWTC     = Ind_('SWTC'    )
+      id_NPBRCPOA = Ind_('NPBRCPOA')
+      id_DBRCPOA  = Ind_('DBRCPOA' )
+      id_PBRCPOA  = Ind_('PBRCPOA' )
+      id_O3      = Ind_('O3')
+
+      ! Fail before allocating arrays or advancing any BrC chemistry.
+      ErrMsg = BRC_REQUIRED_SPECIES_ERROR( &
+         (/ id_FSOAS, id_BRCSOA, id_PWTC, id_SWTC /) )
+      IF ( LEN_TRIM( ErrMsg ) > 0 ) THEN
+         CALL GC_Error( ErrMsg, RC, ThisLoc )
+         RETURN
+      ENDIF
+
       CALL Init_BrC( State_Grid, RC )
       IF ( RC /= GC_SUCCESS ) THEN
          ErrMsg = 'Error encountered in "Init_BrC"!'
@@ -730,7 +757,7 @@ CONTAINS
 
    !-----------------------------------------------------------------
    ! Step 2b (optional): NPBRCPOA -> PWTC  (viscosity-dependent)
-   !   Non-persistent BrC-POA bleaches to WTC using the same
+   !   Non-persistent primary BrC bleaches to PWTC using the same
    !   Schnitzler et al. (2022) parameterisation as BRCSOA.
    !   Only runs if NPBRCPOA is defined in the simulation.
    !-----------------------------------------------------------------
@@ -756,8 +783,7 @@ CONTAINS
    ! bleached here.
 
    !-----------------------------------------------------------------
-   ! Step 3: Preserve provenance: NPBRCPOA -> PWTC, BRCSOA -> SWTC.
-   ! WTC is a derived output and owns no physical stock.
+   ! Apply the primary carbon and secondary OM transfers to PWTC and SWTC.
    !-----------------------------------------------------------------
    IF ( DebugBrC ) THEN
       WRITE( 6, '(a,3(1x,a,es12.4))' )                                     &
@@ -868,7 +894,7 @@ CONTAINS
       IF ( id_PBRCPOA  > 0 ) Sum_PBRCPOA  = SUM( State_Chm%Species(id_PBRCPOA )%Conc )
       Sum_FSOAS  = SUM( State_Chm%Species(id_FSOAS )%Conc )
       Sum_BRCSOA = SUM( State_Chm%Species(id_BRCSOA)%Conc )
-      ! WTC retains its archived meaning: derived total white carbon.
+      ! Report total white aerosol in kg carbon equivalent.
       Sum_WTC = SUM( State_Chm%Species(id_PWTC)%Conc ) &
               + SUM( State_Chm%Species(id_SWTC)%Conc ) / OMOC_BBOA
       WRITE( 6, '(a,7(1x,a,es12.4))' )                                     &
@@ -1323,7 +1349,6 @@ CONTAINS
    USE ErrCode_Mod
    USE Input_Opt_Mod,  ONLY : OptInput
    USE State_Chm_Mod,  ONLY : ChmState
-   USE State_Chm_Mod,  ONLY : Ind_
    USE State_Diag_Mod, ONLY : DgnState
    USE State_Grid_Mod, ONLY : GrdState
    USE State_Met_Mod,  ONLY : MetState
@@ -1364,7 +1389,6 @@ CONTAINS
 !
    ! Scalars
    INTEGER             :: I, J, L
-   INTEGER             :: id_O3          ! O3 species index
    REAL(fp)            :: DTCHEM
    REAL(fp)            :: KBRCSOA_LOCAL  ! Local bleaching rate [s^-1]
    REAL(fp)            :: FREQ           ! Drydep freq (zero here)
@@ -1396,10 +1420,6 @@ CONTAINS
    BRCSOA_CONV = 0e+0_fp
 
    TC          => State_Chm%Species(spcId)%Conc
-
-   ! Look up O3 species index for local partial pressure
-   ! Falls back to global constant P_O3_ATM if O3 is not found
-   id_O3 = Ind_('O3')
 
    !=================================================================
    ! Photo-bleaching from BRCSOA to SWTC
@@ -1458,7 +1478,7 @@ CONTAINS
 
       CASE ( 3 )
          !--- Viscosity-dependent, fixed O3 partial pressure ---
-         TAU_LOCAL = CALC_TAU_BRC( T_LOCAL, AW_LOCAL, P_O3_ATM )
+         TAU_LOCAL = CALC_TAU_BRC( T_LOCAL, AW_LOCAL, P_O3_ATM, ETA_LOCAL )
 
       CASE ( 4 )
          !--- Viscosity-dependent, local O3 (default) ---
@@ -1471,7 +1491,7 @@ CONTAINS
          ELSE
             P_O3_LOCAL = P_O3_ATM
          ENDIF
-         TAU_LOCAL = CALC_TAU_BRC( T_LOCAL, AW_LOCAL, P_O3_LOCAL )
+         TAU_LOCAL = CALC_TAU_BRC( T_LOCAL, AW_LOCAL, P_O3_LOCAL, ETA_LOCAL )
 
       CASE DEFAULT
          TAU_LOCAL = TAU_MAX
@@ -1485,9 +1505,6 @@ CONTAINS
          KBRCSOA_LOCAL = 1.0_fp / TAU_LOCAL
       ENDIF
 
-      ! Local BBOA viscosity [Pa s] for diagnostics
-      ETA_LOCAL = VISC_BBOA_FUNC( T_LOCAL, AW_LOCAL )
-
       !==============================================================
       ! Store development diagnostics
       !==============================================================
@@ -1500,6 +1517,9 @@ CONTAINS
       ENDIF
 
       IF ( State_Diag%Archive_BrCEtaBBOA ) THEN
+         ! Schemes 3 and 4 already computed viscosity for the lifetime.
+         IF ( Input_Opt%BrC_Bleach_Scheme /= 3 .AND. &
+              Input_Opt%BrC_Bleach_Scheme /= 4 ) ETA_LOCAL = VISC_BBOA_FUNC( T_LOCAL, AW_LOCAL )
          State_Diag%BrCEtaBBOA(I,J,L) = ETA_LOCAL
       ENDIF
 
@@ -1604,7 +1624,6 @@ CONTAINS
    USE ErrCode_Mod
    USE Input_Opt_Mod,  ONLY : OptInput
    USE State_Chm_Mod,  ONLY : ChmState
-   USE State_Chm_Mod,  ONLY : Ind_
    USE State_Diag_Mod, ONLY : DgnState
    USE State_Grid_Mod, ONLY : GrdState
    USE State_Met_Mod,  ONLY : MetState
@@ -1642,7 +1661,6 @@ CONTAINS
 !
    ! Scalars
    INTEGER             :: I, J, L
-   INTEGER             :: id_O3          ! O3 species index
    REAL(fp)            :: DTCHEM
    REAL(fp)            :: KNPBRC_LOCAL   ! Local bleaching rate [s^-1]
    REAL(fp)            :: FREQ           ! Drydep freq (zero here)
@@ -1672,10 +1690,6 @@ CONTAINS
    NPBRC_CONV  = 0e+0_fp
 
    TC          => State_Chm%Species(spcId)%Conc
-
-   ! Look up O3 species index for local partial pressure
-   ! Falls back to global constant P_O3_ATM if O3 is not found
-   id_O3 = Ind_('O3')
 
    !=================================================================
    ! Photo-bleaching from NPBRCPOA to PWTC

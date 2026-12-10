@@ -313,7 +313,7 @@ CONTAINS
 !
     INTEGER, SAVE :: LASTMONTH = -1
     INTEGER       :: NLON, NLAT, DAY,  MONTH, DAY_OF_YR, L, N, J
-    INTEGER       :: IOPT, IR_OPT, LCHEM
+    INTEGER       :: IOPT, LCHEM
     REAL(fp)      :: U0, PRES, RFL, YLAT,  O3_TOMS, SZA, SOLF
     REAL(fp)      :: O3_CTM(State_Grid%NZ+1)
     REAL(fp)      :: T_CTM(State_Grid%NZ+1), OPTD(State_Grid%NZ)
@@ -504,8 +504,7 @@ CONTAINS
        ! always routed to IR=1; all other bins use their ambient-RH slot.
        DO N = 1, NRHAER
        DO L = 1, State_Grid%NZ
-          IR_OPT = BRC_FASTJX_RH_BIN( N, IRHARR(NLON,NLAT,L) )
-          IOPT = ( (N-1) * NRH ) + IR_OPT
+          IOPT = ( (N-1) * NRH ) + BRC_FASTJX_RH_BIN( N, IRHARR(NLON,NLAT,L) )
           OPTAER(L,IOPT) = ODAER(NLON,NLAT,L,State_Chm%Phot%IWV1000,N)
        ENDDO
        ENDDO

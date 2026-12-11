@@ -63,7 +63,7 @@ MODULE AerMass_Container_Mod
      ! ISOAAQ      : Isoprene SOA (aqueous formation)   [kg/m3]
      ! SOAS        : Simple SOA                         [kg/m3]
      ! FRAC_SNA    :
-     ! BRCPI       : Hydrophilic BrC aerosol (BRCSOA+NPBRCPOA) [kg/m3]
+     ! BRCPI       : Dry organic mass of BRCSOA [kg OM/m3]
      ! BRCPO       : Hydrophobic BrC aerosol (DBRCPOA)         [kg/m3]
      ! DAERSL      : Mass of hydrophobic aerosol (Mian Chin)
      ! WAERSL      : Mass of hydrophilic aerosol (Mian Chin)

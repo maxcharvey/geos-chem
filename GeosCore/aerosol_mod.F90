@@ -565,9 +565,9 @@ CONTAINS
           ! brc.dat/pbrc.dat/dbrc.dat apply only in dedicated optics mode;
           ! RD_AOD selects the files, not this mass-carrier assignment.
           !
-          ! All BrC species transported in kgC (MW=12.01), except
-          ! FSOAS which is transported as kg_OM (MW=150, no OM:OC).
-          ! OM:OC: OCFOPOA (~2.1) hydrophilic; OCFPOA (~1.4) hydrophobic.
+          ! Primary BrC and PWTC are stored as carbon (12.01 g/mol).
+          ! FSOAS, BRCSOA, and SWTC are stored as organic matter (150 g/mol).
+          ! Apply OC-to-OM factors only to the carbon-mass tracers.
           ! (M. Harvey, May 2026)
           !===========================================================
 

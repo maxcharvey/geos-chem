@@ -1605,7 +1605,51 @@ EOH_PLANTDECAY  kgC/m2/s Y Y F1985-%m2-01T00:00:00 none none HET_RESP ./HcoDir/A
 #
 #==============================================================================
 # --- QFED2 biomass burning (QFED2) ---
-# QFED2 is off by default in HEMCO_Config.rc; fill in this section if turning on
+# QFED2 files contain the inventory day's single noon record.
+QFED_ACET_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_acet.006.%y4%m2%d2.nc4
+QFED_ACET_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_acet.006.%y4%m2%d2.nc4
+QFED_ALD2_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_ald2.006.%y4%m2%d2.nc4
+QFED_ALD2_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_ald2.006.%y4%m2%d2.nc4
+QFED_ALK4_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_alk4.006.%y4%m2%d2.nc4
+QFED_ALK4_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_alk4.006.%y4%m2%d2.nc4
+QFED_BCPI_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_bc.006.%y4%m2%d2.nc4
+QFED_BCPO_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_bc.006.%y4%m2%d2.nc4
+QFED_BCPI_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_bc.006.%y4%m2%d2.nc4
+QFED_BCPO_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_bc.006.%y4%m2%d2.nc4
+QFED_OCPI_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_oc.006.%y4%m2%d2.nc4
+QFED_OCPO_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_oc.006.%y4%m2%d2.nc4
+QFED_POG1_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_oc.006.%y4%m2%d2.nc4
+QFED_POG2_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_oc.006.%y4%m2%d2.nc4
+QFED_OCPI_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_oc.006.%y4%m2%d2.nc4
+QFED_OCPO_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_oc.006.%y4%m2%d2.nc4
+QFED_POG1_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_oc.006.%y4%m2%d2.nc4
+QFED_POG2_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_oc.006.%y4%m2%d2.nc4
+QFED_C2H6_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_c2h6.006.%y4%m2%d2.nc4
+QFED_C2H6_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_c2h6.006.%y4%m2%d2.nc4
+QFED_C3H8_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_c3h8.006.%y4%m2%d2.nc4
+QFED_C3H8_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_c3h8.006.%y4%m2%d2.nc4
+QFED_CH2O_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_ch2o.006.%y4%m2%d2.nc4
+QFED_CH2O_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_ch2o.006.%y4%m2%d2.nc4
+QFED_CH4_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_ch4.006.%y4%m2%d2.nc4
+QFED_CH4_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_ch4.006.%y4%m2%d2.nc4
+QFED_CO_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_co.006.%y4%m2%d2.nc4
+QFED_SOAP_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_co.006.%y4%m2%d2.nc4
+QFED_CO_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_co.006.%y4%m2%d2.nc4
+QFED_SOAP_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_co.006.%y4%m2%d2.nc4
+QFED_CO2_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_co2.006.%y4%m2%d2.nc4
+QFED_CO2_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_co2.006.%y4%m2%d2.nc4
+QFED_MEK_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_mek.006.%y4%m2%d2.nc4
+QFED_MEK_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_mek.006.%y4%m2%d2.nc4
+QFED_NH3_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_nh3.006.%y4%m2%d2.nc4
+QFED_NH3_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_nh3.006.%y4%m2%d2.nc4
+QFED_NO_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_no.006.%y4%m2%d2.nc4
+QFED_NO_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_no.006.%y4%m2%d2.nc4
+QFED_SO2_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_so2.006.%y4%m2%d2.nc4
+QFED_pFe_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_so2.006.%y4%m2%d2.nc4
+QFED_SO2_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_so2.006.%y4%m2%d2.nc4
+QFED_pFe_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_so2.006.%y4%m2%d2.nc4
+QFED_C3H6_PBL kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_c3h6.006.%y4%m2%d2.nc4
+QFED_C3H6_FT kg/m2/s N Y F%y4-%m2-%d2T12:00:00 none none biomass ./HcoDir/QFED/v2018-07/%y4/%m2/qfed2.emis_c3h6.006.%y4%m2%d2.nc4
 #==============================================================================
 #
 #==============================================================================

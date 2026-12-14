@@ -12,9 +12,10 @@ class BackgroundKeysTest(unittest.TestCase):
         text = (ROOT / 'run/shared/species_database.yml').read_text()
         self.assertNotIn('BackgroundVV:', text)
         blocks = dict(re.findall(r'^([A-Za-z0-9_]+):\n(.*?)(?=^[A-Za-z0-9_]+:|\Z)', text, re.M | re.S))
-        expected = {n: 1e-18 for n in ['FSOAS', 'BRCSOA', 'WTC', 'DBRCPOA', 'NPBRCPOA', 'PBRCPOA']}
+        self.assertNotIn('WTC', blocks)
+        expected = {n: 1e-18 for n in ['FSOAS', 'BRCSOA', 'DBRCPOA', 'NPBRCPOA', 'PBRCPOA']}
         expected['FSOAP'] = 1e-20
-        expected.update(WTC=0.0, PWTC=0.0, SWTC=0.0)
+        expected.update(PWTC=0.0, SWTC=0.0)
         for name, value in expected.items():
             with self.subTest(species=name):
                 keys = re.findall(r'^  Background_VV:\s*(\S+)', blocks[name], re.M)

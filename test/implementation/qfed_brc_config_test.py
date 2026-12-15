@@ -43,7 +43,7 @@ def qfed_section(text: str) -> list[str]:
 
 def effective_rows(text: str, harmonized: bool) -> dict[str, Row]:
     """Evaluate QFED2 conditionals and resolve HEMCO '-' row inheritance."""
-    flags = {"QFED2": True, "QFED2_BRC_HARMONIZED_SENSITIVITY": harmonized}
+    flags = {"QFED2": True, "QFED2_GFAS_PROFILE": False, "QFED2_BRC_HARMONIZED_SENSITIVITY": harmonized}
     active, previous, rows = [True], {}, {}
     for raw in qfed_section(text):
         line = raw.strip()

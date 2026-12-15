@@ -4256,6 +4256,7 @@ CONTAINS
     LOGICAL            :: FOUND
     LOGICAL            :: L_GFED, L_GFAS, L_QFED2, L_FINNV25, L_FINNV25_INJECT
     LOGICAL            :: L_FINN_BRC_HS, L_GFAS_BRC_HS, L_QFED_BRC_HS
+    LOGICAL            :: L_QFED_GFAS_PROFILE
 
     ! Strings
     CHARACTER(LEN=31 ) :: OptName
@@ -4372,8 +4373,29 @@ CONTAINS
        CALL GC_Error( ErrMsg, RC, ThisLoc )
        RETURN
     ENDIF
-    IF ( L_FINNV25_INJECT .AND. .NOT. L_FINNV25 ) THEN
-       ErrMsg = 'FINNv25_Inject requires FINNv25: true!'
+    L_QFED_GFAS_PROFILE = .FALSE.
+    CALL GetExtOpt( HcoConfig, -999, 'QFED2_GFAS_PROFILE', &
+                    OptValBool=LTMP, FOUND=FOUND, RC=HMRC )
+    IF ( HMRC /= HCO_SUCCESS ) GOTO 900
+    IF ( FOUND ) L_QFED_GFAS_PROFILE = LTMP
+    IF ( L_QFED_GFAS_PROFILE ) THEN
+       ExtNr = GetExtNr( HcoConfig%ExtList, 'FINNv25_Inject' )
+       IF ( .NOT. L_QFED2 .OR. ExtNr <= 0 ) THEN
+          ErrMsg = 'QFED2_GFAS_PROFILE requires QFED2 and the profile extension!'
+          CALL GC_Error( ErrMsg, RC, ThisLoc )
+          RETURN
+       ENDIF
+       CALL GetExtOpt( HcoConfig, ExtNr, 'FINNV25_GFAS_PROFILE', &
+                       OptValBool=LTMP, FOUND=FOUND, RC=HMRC )
+       IF ( HMRC /= HCO_SUCCESS ) GOTO 900
+       IF ( .NOT. FOUND .OR. .NOT. LTMP ) THEN
+          ErrMsg = 'QFED2_GFAS_PROFILE requires active GFAS profile placement!'
+          CALL GC_Error( ErrMsg, RC, ThisLoc )
+          RETURN
+       ENDIF
+    ENDIF
+    IF ( L_FINNV25_INJECT .AND. .NOT. ( L_FINNV25 .OR. L_QFED_GFAS_PROFILE ) ) THEN
+       ErrMsg = 'FINNv25_Inject requires FINNv25 or QFED2_GFAS_PROFILE!'
        CALL GC_Error( ErrMsg, RC, ThisLoc )
        RETURN
     ENDIF

@@ -122,6 +122,7 @@ VerboseOnCores:              root       # Accepted values: root all
     --> CMIP6_SHIP             :       ${RUNDIR_CMIP6_FIELDS}    # 1850-2100
 # ----- BIOMASS BURNING EMISSIONS ---------------------------------------------
     --> QFED2                  :       false    # 2000-2020
+    --> QFED2_GFAS_PROFILE : false # Configure using configure_qfed_brc.py --gfas-profile
     --> QFED2_BRC_HARMONIZED_SENSITIVITY : false # Controlled proxy sensitivity; default off
     --> BB4MIPS                :       ${RUNDIR_CMIP6_FIELDS}    # 1850-2100
     --> GFED4_CLIMATOLOGY      :       false    # If true, turn off GFED ext below
@@ -2978,6 +2979,7 @@ VerboseOnCores:              root       # Accepted values: root all
 # --- QFED2 biomass burning (v2.5r1) ---
 #==============================================================================
 (((QFED2
+(((.not.QFED2_GFAS_PROFILE
 0 QFED_ACET_PBL  $ROOT/QFED/v2018-07/$YYYY/$MM/qfed2.emis_acet.006.$YYYY$MM$DD.nc4 biomass 2000-2022/1-12/1-31/0/+12hour EFY xyL=1:PBL     kg/m2/s ACET 75/311        5 2
 0 QFED_ACET_FT   $ROOT/QFED/v2018-07/$YYYY/$MM/qfed2.emis_acet.006.$YYYY$MM$DD.nc4 biomass 2000-2022/1-12/1-31/0/+12hour EFY xyL=PBL:5500m kg/m2/s ACET 75/312        5 2
 0 QFED_ALD2_PBL  $ROOT/QFED/v2018-07/$YYYY/$MM/qfed2.emis_ald2.006.$YYYY$MM$DD.nc4 biomass 2000-2022/1-12/1-31/0/+12hour EFY xyL=1:PBL     kg/m2/s ALD2 75/311        5 2
@@ -3043,6 +3045,7 @@ VerboseOnCores:              root       # Accepted values: root all
 0 QFED_PBRCPOA_BRC_HS_PBL $ROOT/QFED/v2018-07/$YYYY/$MM/qfed2.emis_oc.006.$YYYY$MM$DD.nc4 biomass 2000-2022/1-12/1-31/0/+12hour EFY xyL=1:PBL kg/m2/s PBRCPOA 75/290/311 5 2
 0 QFED_PBRCPOA_BRC_HS_FT  $ROOT/QFED/v2018-07/$YYYY/$MM/qfed2.emis_oc.006.$YYYY$MM$DD.nc4 biomass 2000-2022/1-12/1-31/0/+12hour EFY xyL=PBL:5500m kg/m2/s PBRCPOA 75/290/312 5 2
 )))QFED2_BRC_HARMONIZED_SENSITIVITY
+))).not.QFED2_GFAS_PROFILE
 )))QFED2
 
 #==============================================================================

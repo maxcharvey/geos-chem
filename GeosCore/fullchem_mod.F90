@@ -1293,79 +1293,134 @@ CONTAINS
              RCNTRL(12) = -1.0_dp ! without using ICNTRL
           ENDIF
 
-          ! Update rates again
-          CALL Update_RCONST()
+#ifdef MODEL_CLASSIC
+          ! Keep the normal retry unchanged. Only two consecutive Rosenbrock
+          ! step underflows can trigger one additional, step-limited solve.
+          BLOCK
+             USE, INTRINSIC :: IEEE_ARITHMETIC, ONLY : IEEE_IS_FINITE
+             INTEGER, PARAMETER :: stepTooSmall = -7
+             REAL(dp), PARAMETER :: recoveryHmax = 10.0_dp  ! seconds
+             LOGICAL :: firstUnderflow, recovering
 
-          ! Call the integrator
-          ! NOTE: Some integrators (like LSODE) will overwrite the TIN value
-          ! upon exit.  To prevent this, pass 0.0, DT as the 1st 2 arguments.
-          CALL Integrate( 0.0_dp, DT, ICNTRL, RCNTRL, ISTATUS, RSTATE, IERR )
+             firstUnderflow = ( IERR == stepTooSmall )
+             recovering = .FALSE.
+             retryLoop: DO
+#endif
+                ! Update rates again
+                CALL Update_RCONST()
 
+                ! Call the integrator
+                ! NOTE: Some integrators (like LSODE) will overwrite the TIN value
+                ! upon exit.  To prevent this, pass 0.0, DT as the 1st 2 arguments.
+                CALL Integrate( 0.0_dp, DT, ICNTRL, RCNTRL, ISTATUS, RSTATE, IERR )
+
+                !==================================================================
+                ! HISTORY: Archive KPP solver diagnostics
+                ! This time, add to the existing value
+                !
+                ! !TODO: Abstract this into a separate routine
+                !==================================================================
+                IF ( State_Diag%Archive_KppDiags ) THEN
+
+                   ! # of integrator calls
+                   IF ( State_Diag%Archive_KppIntCounts ) THEN
+                      State_Diag%KppIntCounts(I,J,L) =                             &
+                      State_Diag%KppIntCounts(I,J,L) + ISTATUS(1)
+                   ENDIF
+
+                   ! # of times Jacobian was constructed
+                   IF ( State_Diag%Archive_KppJacCounts ) THEN
+                      State_Diag%KppJacCounts(I,J,L) =                             &
+                      State_Diag%KppJacCounts(I,J,L) + ISTATUS(2)
+                   ENDIF
+
+                   ! # of internal timesteps
+                   IF ( State_Diag%Archive_KppTotSteps ) THEN
+                      State_Diag%KppTotSteps(I,J,L) =                              &
+                      State_Diag%KppTotSteps(I,J,L) + ISTATUS(3)
+                   ENDIF
+
+                   ! # of accepted internal timesteps
+                   IF ( State_Diag%Archive_KppAccSteps ) THEN
+                      State_Diag%KppAccSteps(I,J,L) =                              &
+                      State_Diag%KppAccSteps(I,J,L) + ISTATUS(4)
+                   ENDIF
+
+                   ! # of rejected internal timesteps
+                   IF ( State_Diag%Archive_KppRejSteps ) THEN
+                      State_Diag%KppRejSteps(I,J,L) =                              &
+                      State_Diag%KppRejSteps(I,J,L) + ISTATUS(5)
+                   ENDIF
+
+                   ! # of LU-decompositions
+                   IF ( State_Diag%Archive_KppLuDecomps ) THEN
+                      State_Diag%KppLuDecomps(I,J,L) =                             &
+                      State_Diag%KppLuDecomps(I,J,L) + ISTATUS(6)
+                   ENDIF
+
+                   ! # of forward and backwards substitutions
+                   IF ( State_Diag%Archive_KppSubsts ) THEN
+                      State_Diag%KppSubsts(I,J,L) =                                &
+                      State_Diag%KppSubsts(I,J,L) + ISTATUS(7)
+                   ENDIF
+
+                   ! # of singular-matrix decompositions
+      !             IF ( State_Diag%Archive_KppSmDecomps ) THEN
+      !                State_Diag%KppSmDecomps(I,J,L) =                             &
+      !                State_Diag%KppSmDecomps(I,J,L) + ISTATUS(8)
+      !             ENDIF
+                ENDIF
+
+#ifdef MODEL_CLASSIC
+                IF ( recovering ) THEN
+                   ! Check the endpoint before the usual clipping of negatives.
+                   ! RSTATE(1) is exit time, RSTATE(Nhnew) feeds the next call.
+                   IF ( IERR >= 0 ) THEN
+                      IF ( .NOT. ALL( IEEE_IS_FINITE(C) ) .OR.                   &
+                           .NOT. ALL( IEEE_IS_FINITE(RSTATE(1:Nhnew)) ) ) THEN
+                         IERR = -999
+                      ELSE IF ( ABS(RSTATE(1)-DT) > SPACING(DT) .OR.            &
+                                RSTATE(Nhnew) <= 0.0_dp .OR.                    &
+                                ANY( C(1:NVAR) < -ATOL ) ) THEN
+                         IERR = -999
+                      ENDIF
+                   ENDIF
+                   !$OMP CRITICAL
+                   WRITE(6,*) '### KPP capped recovery I,J,L,Hmax,IERR: ',      &
+                              I, J, L, recoveryHmax, IERR
+                   IF ( IERR < 0 ) WRITE(6,*) '### KPP third attempt failed'
+                   !$OMP END CRITICAL
+                   EXIT retryLoop
+                ENDIF
+
+                IF ( .NOT. firstUnderflow ) EXIT retryLoop
+                IF ( IERR /= stepTooSmall ) EXIT retryLoop
+                ! Only the standard full-mechanism Rodas3.1 configuration.
+                IF ( .NOT. Input_Opt%ITS_A_FULLCHEM_SIM ) EXIT retryLoop
+                IF ( ICNTRL(3) /= 7 .OR. ICNTRL(12) /= 0 ) EXIT retryLoop
+                IF ( Input_Opt%Use_AutoReduce ) EXIT retryLoop
+                IF ( DT <= recoveryHmax ) EXIT retryLoop
+                IF ( RCNTRL(2) /= 0.0_dp ) EXIT retryLoop
+                IF ( .NOT. ALL( IEEE_IS_FINITE(C_before_integrate) ) .OR.       &
+                     .NOT. ALL( IEEE_IS_FINITE(RCONST) ) ) EXIT retryLoop
+                IF ( ANY( C_before_integrate < 0.0_dp ) ) EXIT retryLoop
+
+                ! Restore the same initial state and recompute the rates above.
+                ! RCNTRL is private and reinitialized for every grid box.
+                recovering = .TRUE.
+                C = C_before_integrate
+                RCNTRL(2) = recoveryHmax
+             END DO retryLoop
+          END BLOCK
+#endif
           !==================================================================
-          ! HISTORY: Archive KPP solver diagnostics
-          ! This time, add to the existing value
-          !
-          ! !TODO: Abstract this into a separate routine
-          !==================================================================
-          IF ( State_Diag%Archive_KppDiags ) THEN
-
-             ! # of integrator calls
-             IF ( State_Diag%Archive_KppIntCounts ) THEN
-                State_Diag%KppIntCounts(I,J,L) =                             &
-                State_Diag%KppIntCounts(I,J,L) + ISTATUS(1)
-             ENDIF
-
-             ! # of times Jacobian was constructed
-             IF ( State_Diag%Archive_KppJacCounts ) THEN
-                State_Diag%KppJacCounts(I,J,L) =                             &
-                State_Diag%KppJacCounts(I,J,L) + ISTATUS(2)
-             ENDIF
-
-             ! # of internal timesteps
-             IF ( State_Diag%Archive_KppTotSteps ) THEN
-                State_Diag%KppTotSteps(I,J,L) =                              &
-                State_Diag%KppTotSteps(I,J,L) + ISTATUS(3)
-             ENDIF
-
-             ! # of accepted internal timesteps
-             IF ( State_Diag%Archive_KppAccSteps ) THEN
-                State_Diag%KppAccSteps(I,J,L) =                              &
-                State_Diag%KppAccSteps(I,J,L) + ISTATUS(4)
-             ENDIF
-
-             ! # of rejected internal timesteps
-             IF ( State_Diag%Archive_KppRejSteps ) THEN
-                State_Diag%KppRejSteps(I,J,L) =                              &
-                State_Diag%KppRejSteps(I,J,L) + ISTATUS(5)
-             ENDIF
-
-             ! # of LU-decompositions
-             IF ( State_Diag%Archive_KppLuDecomps ) THEN
-                State_Diag%KppLuDecomps(I,J,L) =                             &
-                State_Diag%KppLuDecomps(I,J,L) + ISTATUS(6)
-             ENDIF
-
-             ! # of forward and backwards substitutions
-             IF ( State_Diag%Archive_KppSubsts ) THEN
-                State_Diag%KppSubsts(I,J,L) =                                &
-                State_Diag%KppSubsts(I,J,L) + ISTATUS(7)
-             ENDIF
-
-             ! # of singular-matrix decompositions
-!             IF ( State_Diag%Archive_KppSmDecomps ) THEN
-!                State_Diag%KppSmDecomps(I,J,L) =                             &
-!                State_Diag%KppSmDecomps(I,J,L) + ISTATUS(8)
-!             ENDIF
-          ENDIF
-
-          !==================================================================
-          ! Exit upon the second failure
+          ! Exit if all integration attempts failed
           !==================================================================
           IF ( IERR < 0 ) THEN
 
              ! Print error message
              WRITE(6,     '(a   )' ) '## INTEGRATE FAILED TWICE !!! '
-             WRITE(ERRMSG,'(a,i3)' ) 'Integrator error code :', IERR
+             WRITE(ERRMSG,'(a,i6)' ) 'Integrator error code :', IERR
 
 #if defined( MODEL_GEOS ) || defined( MODEL_WRF ) || defined( MODEL_CESM )
              IF ( Input_Opt%KppStop ) THEN
